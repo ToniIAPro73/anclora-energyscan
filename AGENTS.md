@@ -34,7 +34,7 @@ Todo desarrollo en este repo sigue la metodología SDD vigente del ecosistema An
 
 - Rama de trabajo: **`development`** (trabajo directo, sin ramas temporales salvo orden expresa de Toni)
 - Push solo a `origin/development`; nunca con force
-- Tras implementar, espera la validación expresa de Toni en development antes del commit/push. Después de la revisión de Preview, solo `PROMOTE=FULL` autoriza un workflow asíncrono para `development → staging → production → main`; no esperes ni verifiques cada salto.
+- El commit y el push los decide la instrucción del propietario. Solo `PROMOTE=FULL` autoriza un workflow asíncrono para `development → staging → production → main`; no esperes ni verifiques cada salto.
 - Nunca commitear directamente en `main`, `staging` ni `production`
 
 ### Principios de desarrollo (Specboot)
@@ -56,7 +56,7 @@ Toda feature o fix sigue este flujo antes de escribir código:
 - Crear tasks: `sdd/features/<nombre>/<nombre>-tasks-v1.md`
 - Implementar tarea a tarea (tests primero)
 - Validar contra criterios de aceptación de la spec
-- Con la spec validada, presentar los cambios en el entorno `development` y esperar la validación expresa de Toni antes del commit/push; no crear un PR para el flujo normal.
+- Con la spec validada, implementar y presentar los cambios en el entorno `development`; el commit y el push los decide la instrucción del propietario; no crear un PR para el flujo normal.
 
 ### Reglas obligatorias
 

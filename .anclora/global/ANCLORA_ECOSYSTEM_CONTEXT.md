@@ -4,7 +4,7 @@ This file is the repository-local entry point for shared ecosystem context. It r
 
 ## Authority
 
-- Workspace-wide agent policy: [`../../../ANCLORA_WORKSPACE_AGENT_POLICY.md`](../../../ANCLORA_WORKSPACE_AGENT_POLICY.md)
+- Workspace-wide agent core: [`../../../AGENTS.md`](../../../AGENTS.md)
 - Ecosystem architecture and product map: [`../../../anclora-vault/00-governance/contracts/core/ANCLORA_ECOSYSTEM_ARCHITECTURE_CONTRACT.md`](../../../anclora-vault/00-governance/contracts/core/ANCLORA_ECOSYSTEM_ARCHITECTURE_CONTRACT.md)
 - Repository-specific architecture, runtime, and infrastructure: [`../AGENT_PROJECT_CONTEXT.md`](../AGENT_PROJECT_CONTEXT.md), [`../PRODUCTION_RUNTIME.md`](../PRODUCTION_RUNTIME.md), and [`../AOS_ADOPTION.md`](../AOS_ADOPTION.md)
 
