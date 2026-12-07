@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import { NextResponse } from 'next/server';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
@@ -8,12 +9,13 @@ export const dynamic = 'force-dynamic';
 
 export async function POST() {
   const session = await auth().catch(() => null);
-  if (!session?.user?.id || !session.user.email) {
+  const email = confirmedEmail(session);
+  if (!session?.user?.id || !email) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
   const request = await prisma.professionalAccessRequest.findFirst({
-    where: { email: session.user.email.toLowerCase(), status: 'APPROVED' },
+    where: { email, status: 'APPROVED' },
     select: { company: true, role: true },
   });
   if (!request) {

@@ -5,9 +5,10 @@ import { isAdmin } from './lib/is-admin';
 export default lightAuth((req) => {
   const { pathname } = req.nextUrl;
   const email = req.auth?.user?.email;
+  const admin = Boolean(req.auth?.user?.isAdmin);
 
   if (pathname === '/') {
-    if (email && isAdmin(email)) {
+    if (admin) {
       return NextResponse.redirect(new URL('/admin', req.nextUrl));
     }
     return NextResponse.next();
@@ -19,7 +20,9 @@ export default lightAuth((req) => {
       signInUrl.searchParams.set('callbackUrl', pathname);
       return NextResponse.redirect(signInUrl);
     }
-    if (!isAdmin(email)) {
+    if (!admin) {
+      // An allow-listed address still has to prove ownership: send it to do so instead of a bare 403.
+      if (isAdmin(email) && !req.auth?.user?.emailConfirmed) return NextResponse.redirect(new URL('/auth/verify-email', req.nextUrl));
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
     return NextResponse.next();
@@ -31,7 +34,7 @@ export default lightAuth((req) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  if (pathname === '/dashboard' && isAdmin(email)) {
+  if (pathname === '/dashboard' && admin) {
     return NextResponse.redirect(new URL('/admin', req.nextUrl));
   }
 

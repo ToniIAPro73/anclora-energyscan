@@ -4,7 +4,6 @@ import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
 import { ProfessionalStatusChanger } from '@/components/admin/ProfessionalStatusChanger';
-import { isAdmin } from '@/lib/is-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,7 +93,7 @@ export default async function AdminProfessionalPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const t = copy[language] ?? copy.es;
 
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return (
       <div className="min-h-screen app-shell">
         <Navbar mode="app" userEmail={session?.user?.email} userName={session?.user?.name} userImage={session?.user?.image} isAdmin />

@@ -5,6 +5,8 @@ declare module 'next-auth' {
     user?: DefaultSession['user'] & {
       id: string;
       isAdmin?: boolean;
+    emailConfirmed?: boolean;
+      emailConfirmed?: boolean;
       identityLogoutUrl?: string | null;
     };
   }

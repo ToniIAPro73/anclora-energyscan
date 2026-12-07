@@ -22,7 +22,7 @@ export default async function ProviderDashboardPage() {
     : null;
 
   // Auto-link: if user has no ProviderAccount but registered with their email, link now
-  if (!account && session?.user?.id && session.user.email) {
+  if (!account && session?.user?.id && session.user.emailConfirmed && session.user.email) {
     const unclaimed = await prisma.provider.findFirst({
       where: { email: session.user.email, accounts: { is: null } },
     });

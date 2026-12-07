@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdmin } from '@/lib/is-admin';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { sendProfessionalApprovedEmail, sendProfessionalRejectedEmail } from '@/lib/email';
@@ -8,7 +7,7 @@ const VALID_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth().catch(() => null);
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

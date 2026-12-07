@@ -111,9 +111,11 @@ Local development utilizes production storage buckets/services according to the 
 AUTH_PROVIDER=NextAuth/Auth.js
 AUTH_SCOPE=production
 AUTH_ACCESS_PATTERN=DIRECT_ACCESS (D-2026-0067; anclora-vault/00-governance/contracts/core/ANCLORA_IDENTITY_INTEGRATION_PATTERNS.md)
-AUTH_METHODS=local credentials (direct signup), Anclora Identity OIDC, Google/GitHub when configured
+AUTH_METHODS=local credentials (direct signup), delivered+qa.energyscan.admin@resend.dev and delivered+qa.energyscan.verify@resend.dev (verification/reset), Anclora Identity OIDC, Google/GitHub when configured
 AUTH_IDENTITY_ENV=ANCLORA_IDENTITY_ENABLED, ANCLORA_IDENTITY_ISSUER_URL, ANCLORA_IDENTITY_CLIENT_ID, ANCLORA_IDENTITY_CLIENT_SECRET
 AUTH_IDENTITY_LINKING=explicit from /settings only; never by e-mail match
+AUTH_EMAIL_PROOF_REQUIRED=admin, provider claim and professional access require a verified address (emailed link, password reset, or Google/Identity email_verified for the same address)
+AUTH_ACCOUNT_EMAIL=Resend (RESEND_API_KEY, EMAIL_FROM); verification and password reset, logged in EmailLog
 
 ## 7. External Services & Integrations
 

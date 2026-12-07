@@ -1,13 +1,16 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import { accountCopy } from '@/lib/account-copy';
+import { toPdfLanguage } from '@/lib/preferences';
 import { usePreferences } from '@/components/AppPreferencesProvider';
 import { useSession } from 'next-auth/react';
 import { getMonetizationCopy } from '@/lib/monetization/i18n';
 
 export default function ProviderRegisterPage() {
-  const { language } = usePreferences();
+  const { language, selectedLanguage } = usePreferences();
   const { data: session } = useSession();
   const copy = getMonetizationCopy(language).provider;
   const [message, setMessage] = useState('');
@@ -62,6 +65,13 @@ export default function ProviderRegisterPage() {
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-28">
         <h1 className="font-heading text-4xl font-bold text-premium">{copy.registerTitle}</h1>
         <p className="mt-3 text-sm text-muted">{copy.registerIntro as string}</p>
+
+        {session?.user && !session.user.emailConfirmed && (
+          <p className="mt-6 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-4 text-sm text-premium">
+            {accountCopy[toPdfLanguage(selectedLanguage)].providerRequired}{' '}
+            <Link href="/auth/verify-email" className="font-bold underline">{accountCopy[toPdfLanguage(selectedLanguage)].noticeCta}</Link>
+          </p>
+        )}
 
         <form onSubmit={submit} className="mt-8 grid gap-4">
           <input

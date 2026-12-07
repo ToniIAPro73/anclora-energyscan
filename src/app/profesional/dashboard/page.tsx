@@ -1,3 +1,5 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import {
@@ -61,8 +63,11 @@ export default async function ProfessionalDashboardPage() {
     );
   }
 
+  const email = confirmedEmail(session);
+  if (!email) redirect('/auth/verify-email');
+
   const request = await prisma.professionalAccessRequest.findFirst({
-    where: { email: session.user.email.toLowerCase() },
+    where: { email },
     orderBy: { createdAt: 'desc' },
   });
 

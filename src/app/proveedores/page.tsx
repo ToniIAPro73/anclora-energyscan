@@ -14,14 +14,13 @@ import { getMonetizationCopy } from '@/lib/monetization/i18n';
 import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
-import { isAdmin } from '@/lib/is-admin';
 
 export default async function ProvidersLandingPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = getMonetizationCopy(language).provider;
   const session = await auth().catch(() => null);
 
-  const userIsAdmin = isAdmin(session?.user?.email);
+  const userIsAdmin = session?.user?.isAdmin;
   const anonymousProviderText = (value: string) => {
     if (session?.user) return value;
     if (language === 'en') return value.replace(/Provider dashboard/g, 'Provider workspace').replace(/provider dashboard/g, 'provider workspace');

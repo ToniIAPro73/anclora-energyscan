@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { AccountSettingsPanel } from '@/components/AccountSettingsPanel';
@@ -6,7 +7,6 @@ import { SettingsFootnote } from '@/components/SettingsFootnote';
 import { SettingsHeader, SettingsBackLink } from '@/components/SettingsHeader';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
-import { isAdmin } from '@/lib/is-admin';
 import { getIdentityEnv } from '@/lib/identity';
 import { getIdentityLinkState } from '@/lib/identity-link';
 
@@ -30,9 +30,9 @@ export default async function SettingsPage() {
 
   const [providerAccount, professionalRequest] = await Promise.all([
     prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } }),
-    session.user.email
+    confirmedEmail(session)
       ? prisma.professionalAccessRequest.findFirst({
-          where: { email: session.user.email.toLowerCase() },
+          where: { email: confirmedEmail(session)! },
           orderBy: { createdAt: 'desc' },
         })
       : null,
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
         userEmail={session.user.email}
         userName={session.user.name}
         userImage={session.user.image}
-        isAdmin={isAdmin(session.user.email)}
+        isAdmin={session.user.isAdmin}
         providerHref={providerAccount ? '/provider/dashboard' : '/provider/register'}
         professionalHref={professionalRequest?.status === 'APPROVED' ? '/profesional/dashboard' : '/profesional/solicitar'}
       />

@@ -16,4 +16,4 @@ Patrón: acceso directo (D-2026-0067, `ANCLORA_IDENTITY_INTEGRATION_PATTERNS.md`
 
 ## Fuera de alcance
 
-Verificación de email del alta local (carencia previa) y autorregistro en Identity.
+Autorregistro en Identity. La verificación de email se especifica en `../email-verification/email-verification-spec-v1.md`.

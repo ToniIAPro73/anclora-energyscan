@@ -1,12 +1,10 @@
 import type { Session } from 'next-auth';
-import { isAdmin } from '@/lib/is-admin';
 
 export type AppUserRole = 'admin' | 'provider' | 'professional' | 'user' | 'anonymous';
 
-export function isAdminUser(userOrEmail?: { email?: string | null; isAdmin?: boolean | null } | string | null): boolean {
-  if (!userOrEmail) return false;
-  if (typeof userOrEmail === 'string') return isAdmin(userOrEmail);
-  return Boolean(userOrEmail.isAdmin || isAdmin(userOrEmail.email));
+/** Admin comes only from the server-issued session, which requires a verified address. */
+export function isAdminUser(user?: { isAdmin?: boolean | null } | null): boolean {
+  return Boolean(user?.isAdmin);
 }
 
 export function getDefaultDashboardPath(role: AppUserRole): string {

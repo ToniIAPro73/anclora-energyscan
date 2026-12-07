@@ -4,18 +4,18 @@ import { AuthError } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { createPasswordResetToken, hashPassword, hashToken } from '@/lib/password';
+import { hashPassword, hashToken } from '@/lib/password';
 import { auth, signIn, signOut as authSignOut } from '@/auth';
 import { IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID, toIdentityLocale } from '@/lib/identity';
 import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link';
-import { PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
+import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
+import { sendPasswordResetEmail, sendVerificationEmail } from '@/lib/account-email';
 import type { AuthFormErrorKey } from '@/lib/auth-errors';
 import { getDefaultDashboardPathForEmail } from '@/lib/auth/roles.server';
 
 type AuthActionState = {
   ok?: boolean;
   error?: AuthFormErrorKey;
-  resetUrl?: string;
 };
 
 function value(formData: FormData, key: string) {
@@ -31,6 +31,12 @@ function authErrorKey(error: unknown): AuthFormErrorKey {
   return error instanceof AuthError && error.type === 'CredentialsSignin' ? 'authErrorCredentialsSignin' : 'authErrorGeneric';
 }
 
+/** Role-specific landing pages apply only to verified addresses. */
+async function dashboardPathFor(email: string) {
+  const user = await prisma.user.findUnique({ where: { email }, select: { emailVerified: true } });
+  return user?.emailVerified ? getDefaultDashboardPathForEmail(email) : '/dashboard';
+}
+
 export async function signInWithEmail(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const email = normalizeEmail(value(formData, 'email'));
   const password = value(formData, 'password');
@@ -39,7 +45,7 @@ export async function signInWithEmail(_: AuthActionState, formData: FormData): P
     await signIn('credentials', {
       email,
       password,
-      redirectTo: await getDefaultDashboardPathForEmail(email),
+      redirectTo: await dashboardPathFor(email),
     });
   } catch (error) {
     if ((error as Error & { digest?: string }).digest?.startsWith('NEXT_REDIRECT')) throw error;
@@ -61,13 +67,15 @@ export async function signUpWithEmail(_: AuthActionState, formData: FormData): P
     const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } });
     if (existing) return { error: 'authAccountExists' };
 
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         name: name || email,
         email,
         passwordHash: await hashPassword(password),
       },
     });
+    // A delivery failure never blocks registration: the link can be requested again.
+    await sendVerificationEmail(created.id, email, mailLanguage()).catch(() => false);
 
     await signIn('credentials', {
       email,
@@ -82,34 +90,13 @@ export async function signUpWithEmail(_: AuthActionState, formData: FormData): P
   return { ok: true };
 }
 
+function mailLanguage() {
+  return toPdfLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
+}
+
 export async function requestPasswordReset(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const email = normalizeEmail(value(formData, 'email'));
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true } });
-
-  if (!user?.email) return { ok: true };
-
-  const token = createPasswordResetToken();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.AUTH_URL || 'http://localhost:3000';
-  const resetUrl = `${appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
-
-  await prisma.passwordResetToken.create({
-    data: {
-      userId: user.id,
-      tokenHash: hashToken(token),
-      expires: new Date(Date.now() + 60 * 60 * 1000),
-    },
-  });
-
-  if (process.env.PASSWORD_RESET_WEBHOOK_URL) {
-    await fetch(process.env.PASSWORD_RESET_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: user.email, resetUrl }),
-    });
-  } else if (process.env.NODE_ENV !== 'production') {
-    return { ok: true, resetUrl };
-  }
-
+  // Same answer whether or not the account exists.
+  await sendPasswordResetEmail(normalizeEmail(value(formData, 'email')), mailLanguage());
   return { ok: true };
 }
 
@@ -120,7 +107,7 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
 
   const resetToken = await prisma.passwordResetToken.findUnique({
     where: { tokenHash: hashToken(token) },
-    select: { id: true, userId: true, expires: true, usedAt: true },
+    select: { id: true, userId: true, expires: true, usedAt: true, user: { select: { emailVerified: true } } },
   });
 
   if (!resetToken || resetToken.usedAt || resetToken.expires.getTime() < Date.now()) {
@@ -130,10 +117,11 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
   await prisma.$transaction([
     prisma.user.update({
       where: { id: resetToken.userId },
-      data: { passwordHash: await hashPassword(password) },
+      // Using the emailed link proves ownership of the address.
+      data: { passwordHash: await hashPassword(password), emailVerified: resetToken.user?.emailVerified ?? new Date() },
     }),
-    prisma.passwordResetToken.update({
-      where: { id: resetToken.id },
+    prisma.passwordResetToken.updateMany({
+      where: { userId: resetToken.userId, usedAt: null },
       data: { usedAt: new Date() },
     }),
   ]);

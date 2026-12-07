@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { KNOWLEDGE_CATEGORIES, SPAIN_REGIONS } from '@/lib/knowledge/constants';
-import { isAdmin } from '@/lib/is-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +23,7 @@ const createSchema = z.object({
 
 export async function GET(req: Request) {
   const session = await auth().catch(() => null);
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
   }
 
@@ -48,7 +47,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await auth().catch(() => null);
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
   }
 

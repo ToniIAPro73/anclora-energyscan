@@ -17,7 +17,12 @@ async function main() {
     const u = rows[0];
     console.log(`[audit] admin#${index + 1} mail_domain_receives=${mx} ${u ? `account=true verified=${u.v} password=${u.pw} providers=${u.p}` : 'account=false'}`);
   }
+  const sent = await client.query('select type, status, "externalId" id from "EmailLog" where type in (\'password_reset\', \'email_verification\') order by "createdAt" desc limit 8');
   await client.end();
+  for (const row of sent.rows) {
+    const info = row.id ? await fetch(`https://api.resend.com/emails/${row.id}`, { headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}` } }).then((r) => r.json(), () => ({})) : {};
+    console.log(`[audit] mail type=${row.type} status=${row.status} last_event=${info.last_event || 'n/a'}`);
+  }
   const key = process.env.RESEND_API_KEY || '';
   const res = await fetch('https://api.resend.com/domains', { headers: { authorization: `Bearer ${key}` } });
   const body = await res.json().catch(() => ({}));

@@ -6,7 +6,6 @@ import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
 import { getProviderStatusLabel } from '@/lib/enum-labels';
 import { ProviderStatusChanger } from '@/components/admin/ProviderStatusChanger';
 import { ProviderLinkUser } from '@/components/admin/ProviderLinkUser';
-import { isAdmin } from '@/lib/is-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,7 +109,7 @@ export default async function AdminProvidersPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = headings[language] ?? headings.es;
 
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return (
       <div className="min-h-screen app-shell">
         <Navbar mode="app" userEmail={session?.user?.email} userName={session?.user?.name} userImage={session?.user?.image} isAdmin />

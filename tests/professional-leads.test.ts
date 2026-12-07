@@ -50,7 +50,7 @@ const validBody = {
   consentConfirmed: true,
 };
 
-const approvedSession = { user: { id: 'user_123', email: 'pro@example.com', name: 'Pro User' } };
+const approvedSession = { user: { id: 'user_123', email: 'pro@example.com', name: 'Pro User', emailConfirmed: true } };
 const approvedRequest = { id: 'par_123', status: 'APPROVED' };
 const validAssessment = { id: 'assess_123', zipcode: '28001' };
 const createdLead = { id: 'lead_abc' };
@@ -190,7 +190,7 @@ describe('POST /api/professional/leads', () => {
   });
 
   it('looks up professional request by session email (lowercased)', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123', email: 'Pro@EXAMPLE.COM', name: 'Pro' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123', email: 'Pro@EXAMPLE.COM', name: 'Pro', emailConfirmed: true } });
     (prisma.professionalAccessRequest.findFirst as jest.Mock).mockResolvedValue(null);
 
     await POST(makeRequest(validBody));

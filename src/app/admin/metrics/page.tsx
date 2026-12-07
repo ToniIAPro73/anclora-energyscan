@@ -5,7 +5,6 @@ import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { getMonetizationCopy } from '@/lib/monetization/i18n';
 import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
-import { isAdmin } from '@/lib/is-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +12,7 @@ export default async function AdminMetricsPage() {
   const session = await auth().catch(() => null);
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = getMonetizationCopy(language).adminMetrics;
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return (
       <div className="min-h-screen app-shell">
         <Navbar />

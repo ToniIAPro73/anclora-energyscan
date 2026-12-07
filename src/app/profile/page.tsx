@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { ProfileHero, ProfileBackLink } from '@/components/ProfileContent';
@@ -5,7 +6,6 @@ import { ProfileStats } from '@/components/ProfileStats';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { canAccessPremiumContent } from '@/lib/premium-access';
-import { isAdmin } from '@/lib/is-admin';
 
 function getInitials(name?: string | null, email?: string | null) {
   const source = (name || email || 'ES').trim();
@@ -48,9 +48,9 @@ export default async function ProfilePage() {
     }),
     prisma.budgetReview.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 50 }),
     prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } }),
-    session.user.email
+    confirmedEmail(session)
       ? prisma.professionalAccessRequest.findFirst({
-          where: { email: session.user.email.toLowerCase() },
+          where: { email: confirmedEmail(session)! },
           orderBy: { createdAt: 'desc' },
         })
       : null,
@@ -75,7 +75,7 @@ export default async function ProfilePage() {
         userEmail={session.user.email}
         userName={session.user.name}
         userImage={session.user.image}
-        isAdmin={isAdmin(session.user.email)}
+        isAdmin={session.user.isAdmin}
         providerHref={providerAccount ? '/provider/dashboard' : '/provider/register'}
         professionalHref={professionalRequest?.status === 'APPROVED' ? '/profesional/dashboard' : '/profesional/solicitar'}
       />

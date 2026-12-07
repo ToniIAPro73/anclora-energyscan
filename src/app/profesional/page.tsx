@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import {
@@ -22,8 +23,8 @@ export default async function ProfessionalPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = getMonetizationCopy(language).professional;
   const session = await auth().catch(() => null);
-  const request = session?.user?.email ? await prisma.professionalAccessRequest.findFirst({
-    where: { email: session.user.email.toLowerCase() },
+  const request = confirmedEmail(session) ? await prisma.professionalAccessRequest.findFirst({
+    where: { email: confirmedEmail(session)! },
     orderBy: { createdAt: 'desc' },
   }) : null;
 

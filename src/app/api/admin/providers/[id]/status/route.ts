@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
-import { isAdmin } from '@/lib/is-admin';
 import { sendProviderVerifiedEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +11,7 @@ const VERIFICATION_STATUSES: ProviderStatus[] = ['VERIFIED', 'PREFERRED', 'EXCLU
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const session = await auth().catch(() => null);
-  if (!isAdmin(session?.user?.email)) {
+  if (!session?.user?.isAdmin) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
   }
 

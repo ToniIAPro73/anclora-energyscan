@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AppPreferencesProvider } from "@/components/AppPreferencesProvider";
 import CookieConsent from "@/components/CookieConsent";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
+import { EmailVerificationNotice } from "@/components/EmailVerificationNotice";
 import { lightAuth } from "@/auth.config";
 import "./globals.css";
 
@@ -76,6 +77,7 @@ export default async function RootLayout({
           <AppPreferencesProvider>
             {children}
             <CookieConsent />
+            <EmailVerificationNotice pending={Boolean(session?.user && !session.user.emailConfirmed)} />
           </AppPreferencesProvider>
         </SessionProviderWrapper>
       </body>

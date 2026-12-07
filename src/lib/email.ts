@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { logSafeError } from '@/lib/safe-logger';
 
 export type EmailLanguage = 'es' | 'en' | 'de';
-export type EmailType = 'premium_purchase' | 'checkout_recovery' | 'provider_lead_notification' | 'consent_confirmation' | 'provider_verified' | 'professional_approved' | 'professional_rejected';
+export type EmailType = 'premium_purchase' | 'checkout_recovery' | 'provider_lead_notification' | 'consent_confirmation' | 'provider_verified' | 'professional_approved' | 'professional_rejected' | 'email_verification' | 'password_reset';
 
 export function hashEmail(email: string) {
   return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
@@ -502,4 +502,13 @@ export async function sendProfessionalRejectedEmail(input: {
     html: layout(copy.title, copy.copy, `${appUrl}/`, copy.cta, copy.legal, 'rejected'),
     metadata: { requestId: input.requestId },
   });
+}
+
+export function sendAccountLinkEmail(
+  type: 'email_verification' | 'password_reset',
+  to: string,
+  copy: { subject: string; title: string; body: string; cta: string; note: string },
+  url: string,
+) {
+  return sendTransactionalEmail({ type, to, subject: copy.subject, html: layout(copy.title, copy.body, url, copy.cta, copy.note, 'info') });
 }

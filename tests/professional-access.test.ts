@@ -77,7 +77,7 @@ describe('professional access API', () => {
   });
 
   it('resolves status by session email', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123', email: 'Pro@Example.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123', email: 'Pro@Example.com', emailConfirmed: true } });
     (prisma.professionalAccessRequest.findFirst as jest.Mock).mockResolvedValue({
       id: 'par_123',
       status: 'PENDING',

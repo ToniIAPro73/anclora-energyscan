@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -11,7 +12,6 @@ import { getMonetizationCopy } from '@/lib/monetization/i18n';
 import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
 import { canAccessPremiumContent } from '@/lib/premium-access';
 import { getPropertyTypeLabel, getBudgetReviewStatusLabel } from '@/lib/enum-labels';
-import { isAdmin } from '@/lib/is-admin';
 
 function formatMoney(cents: number | null, currency: string | null, locale: string) {
   if (!cents) return null;
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = getMonetizationCopy(language).dashboard;
   const session = await auth().catch(() => null);
-  if (session?.user?.id && isAdmin(session.user.email)) redirect('/admin');
+  if (session?.user?.id && session.user.isAdmin) redirect('/admin');
   if (!session?.user?.id) {
     return (
       <div className="min-h-screen app-shell">
@@ -50,8 +50,8 @@ export default async function DashboardPage() {
     prisma.budgetReview.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 50 }),
     prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } }),
   ]);
-  const professionalRequest = session.user.email ? await prisma.professionalAccessRequest.findFirst({
-    where: { email: session.user.email.toLowerCase() },
+  const professionalRequest = confirmedEmail(session) ? await prisma.professionalAccessRequest.findFirst({
+    where: { email: confirmedEmail(session)! },
     orderBy: { createdAt: 'desc' },
   }) : null;
 
@@ -66,7 +66,7 @@ export default async function DashboardPage() {
         userEmail={session.user.email}
         userName={session.user.name}
         userImage={session.user.image}
-        isAdmin={isAdmin(session.user.email)}
+        isAdmin={session.user.isAdmin}
         providerHref={providerAccount ? '/provider/dashboard' : '/provider/register'}
         professionalHref={professionalRequest?.status === 'APPROVED' ? '/profesional/dashboard' : '/profesional/solicitar'}
       />

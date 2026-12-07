@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -33,11 +34,17 @@ export async function POST(req: Request) {
     }
   }
 
+  // Linking a company to a user hands over its leads and credits: the user's address must be proven.
+  if (userId && !session?.user?.emailConfirmed) {
+    return NextResponse.json({ error: 'email_verification_required' }, { status: 403 });
+  }
+
   // Prevent duplicate Provider records by email
   let provider = await prisma.provider.findFirst({
     where: { email: parsed.data.email },
   });
 
+  const preexisting = Boolean(provider);
   if (!provider) {
     provider = await prisma.provider.create({
       data: {
@@ -53,6 +60,11 @@ export async function POST(req: Request) {
       },
     });
     trackEvent('provider_signup_completed', { providerId: provider.id, source: 'provider_register' });
+  }
+
+  // An existing company can only be claimed by the owner of its contact address.
+  if (userId && preexisting && provider.email?.toLowerCase() !== confirmedEmail(session)) {
+    return NextResponse.json({ error: 'provider_claimed' }, { status: 409 });
   }
 
   if (userId) {

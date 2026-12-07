@@ -63,7 +63,7 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
   });
 
   it('rejects invalid status with 400', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
 
     const res = await PATCH(makeRequest({ status: 'INVALID_STATUS' }), routeParams);
     expect(res.status).toBe(400);
@@ -74,14 +74,14 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
   });
 
   it('returns 400 when status is missing', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
 
     const res = await PATCH(makeRequest({}), routeParams);
     expect(res.status).toBe(400);
   });
 
   it('returns 404 when provider does not exist', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
     (prisma.provider.findUnique as jest.Mock).mockResolvedValue(null);
 
     const res = await PATCH(makeRequest({ status: 'VERIFIED' }), routeParams);
@@ -92,7 +92,7 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
   it.each([
     'PENDING', 'VERIFIED', 'PREFERRED', 'SUSPENDED', 'EXCLUSIVE',
   ] as const)('accepts valid status %s', async (status) => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
     (prisma.provider.findUnique as jest.Mock).mockResolvedValue({ id: 'prov_123', email: 'provider@test.com', status: 'PENDING' });
     (prisma.provider.update as jest.Mock).mockResolvedValue({ id: 'prov_123', status });
 
@@ -104,7 +104,7 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
   });
 
   it('calls update with correct provider id and status', async () => {
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
     (prisma.provider.findUnique as jest.Mock).mockResolvedValue({ id: 'prov_123', email: 'provider@test.com', status: 'PENDING' });
     (prisma.provider.update as jest.Mock).mockResolvedValue({ id: 'prov_123', status: 'PREFERRED' });
 
@@ -118,7 +118,7 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
 
   it('is case-sensitive for admin email matching', async () => {
     process.env.ADMIN_EMAILS = 'Admin@Test.com';
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com' } });
+    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
     (prisma.provider.findUnique as jest.Mock).mockResolvedValue({ id: 'prov_123', email: 'provider@test.com', status: 'PENDING' });
     (prisma.provider.update as jest.Mock).mockResolvedValue({ id: 'prov_123', status: 'VERIFIED' });
 

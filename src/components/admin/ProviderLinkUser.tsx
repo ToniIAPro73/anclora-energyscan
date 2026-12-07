@@ -2,12 +2,16 @@
 
 import { useState } from 'react';
 import { Link2 } from 'lucide-react';
+import { accountCopy } from '@/lib/account-copy';
+import { toPdfLanguage } from '@/lib/preferences';
+import { usePreferences } from '@/components/AppPreferencesProvider';
 
 export function ProviderLinkUser({ providerId, labels }: {
   providerId: string;
   labels: { link: string; linking: string; linked: string; noUser: string; error: string };
 }) {
-  const [state, setState] = useState<'idle' | 'loading' | 'linked' | 'no_user' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'loading' | 'linked' | 'no_user' | 'unverified' | 'error'>('idle');
+  const { selectedLanguage } = usePreferences();
 
   async function handleLink() {
     setState('loading');
@@ -18,6 +22,8 @@ export function ProviderLinkUser({ providerId, labels }: {
         setState('linked');
       } else if (data.error === 'no_user_with_provider_email') {
         setState('no_user');
+      } else if (data.error === 'user_email_not_verified') {
+        setState('unverified');
       } else {
         setState('error');
       }
@@ -31,6 +37,9 @@ export function ProviderLinkUser({ providerId, labels }: {
   }
   if (state === 'no_user') {
     return <span className="rounded-full bg-[#FFB020]/20 px-3 py-1 text-xs font-bold text-[#FFB020]">{labels.noUser}</span>;
+  }
+  if (state === 'unverified') {
+    return <span className="rounded-full bg-[#FFB020]/20 px-3 py-1 text-xs font-bold text-[#FFB020]">{accountCopy[toPdfLanguage(selectedLanguage)].userUnverified}</span>;
   }
   if (state === 'error') {
     return <span className="rounded-full bg-[#EF4444]/20 px-3 py-1 text-xs font-bold text-[#EF4444]">{labels.error}</span>;

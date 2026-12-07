@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/auth/email-proof';
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
@@ -21,12 +22,13 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const session = await auth().catch(() => null);
-  if (!session?.user?.id || !session.user.email) {
+  const email = confirmedEmail(session);
+  if (!session?.user?.id || !email) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
   const request = await prisma.professionalAccessRequest.findFirst({
-    where: { email: session.user.email.toLowerCase(), status: 'APPROVED' },
+    where: { email, status: 'APPROVED' },
   });
   if (!request) {
     return NextResponse.json({ error: 'professional_access_required' }, { status: 403 });
@@ -95,7 +97,7 @@ export async function POST(req: Request) {
   await sendConsentConfirmationEmail({
     to: clientEmail,
     withdrawToken: consentWithdrawToken,
-    professionalName: session.user.name || session.user.email,
+    professionalName: session.user.name || email,
     language,
   }).catch(() => logSafeError('lead_email_failed'));
 

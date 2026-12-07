@@ -1,4 +1,7 @@
 import Image from 'next/image';
+import { cookies } from 'next/headers';
+import { accountCopy } from '@/lib/account-copy';
+import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
 import { AuthForm } from './AuthForm';
 import { PreferenceToggles } from '@/components/PreferenceToggles';
 import { getOAuthEnv } from '@/lib/auth-env';
@@ -7,7 +10,7 @@ import { getIdentityEnv } from '@/lib/identity';
 export const dynamic = 'force-dynamic';
 
 type AuthPageProps = {
-  searchParams?: { error?: string | string[]; mode?: string | string[] };
+  searchParams?: { error?: string | string[]; mode?: string | string[]; verified?: string | string[] };
 };
 
 export default function AuthPage({ searchParams }: AuthPageProps) {
@@ -28,6 +31,11 @@ export default function AuthPage({ searchParams }: AuthPageProps) {
             <div className="mb-2 h-px w-[50px] bg-gradient-to-r from-transparent via-[#00DC82]/70 to-transparent" />
             <h1 className="font-heading text-sm font-bold text-premium">Anclora EnergyScan</h1>
           </div>
+          {searchParams?.verified === 'success' && (
+            <p role="status" className="mx-8 mb-3 rounded-2xl border border-[#00DC82]/35 bg-[#00DC82]/10 px-4 py-3 text-center text-xs font-bold text-premium">
+              {accountCopy[toPdfLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value)].confirmed}
+            </p>
+          )}
           <div className="px-2 pb-2">
             <AuthForm
               googleEnabled={oauth.google.enabled}
