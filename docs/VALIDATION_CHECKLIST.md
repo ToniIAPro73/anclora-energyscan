@@ -1,23 +1,23 @@
-# Checklist de validación — Verificación de email y privilegios (2026-12-07)
+# Checklist de validación — Autorización explícita, sesiones y abuso (2026-12-07)
 
 > Se sobrescribe en cada entrega; el historial queda en Git.
 
 **Repositorio:** anclora-energyscan · **Rama:** development
-**Datos:** solo cuentas QA dedicadas. Auditoría previa de cuentas privilegiadas en solo lectura. Sin migraciones.
+**Datos:** cuentas QA dedicadas; la empresa QA creada en la prueba se eliminó. Vínculos reales revisados sin cambios. Sin migraciones.
 
 ## 1. Qué cambia
-- Verificación de email; admin, proveedor y profesional exigen email verificado.
-- La recuperación de contraseña envía por Resend (antes dependía de un webhook sin configurar).
+- Administración por `ADMIN_USER_IDS`; proveedor requiere empresa aprobada; sin vinculación por email.
+- El cambio de contraseña invalida sesiones; límites a acciones públicas.
 
 ## 2. Ya comprobado por el agente
 | Comprobación | Resultado |
 | --- | --- |
-| tsc, lint, Jest (594), build | PASS |
-| E2E local, incluido administrador simulado con cuenta QA | PASS (13/13) |
-| Producción (5980963): verificación y recuperación 10/10, Identity 12/12, correos `delivered` en Resend | PASS |
+| tsc, lint, Jest (595), build | PASS |
+| E2E local de endurecimiento | PASS (10/10) |
+| E2E local de Identity, incluido «no vincular sin pedirlo» | PASS (13/13) |
 
 ## 3. NOT_RUN
-Pagos Stripe y flujo real de Google/GitHub (sin cambios en ellos).
+Pagos Stripe y flujo real de Google/GitHub.
 
 ## 4. Para Toni
-El administrador debe entrar, pulsar «Verificar» en el aviso, confirmar desde el correo y volver a entrar.
+Las sesiones abiertas antes del despliegue deben volver a iniciarse. El administrador debe verificar su correo.

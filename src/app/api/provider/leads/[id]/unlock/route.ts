@@ -1,3 +1,4 @@
+import { isApprovedProvider } from '@/lib/provider-access';
 import { NextResponse } from 'next/server';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
@@ -14,6 +15,7 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
     include: { provider: true },
   });
   if (!account) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
+  if (!isApprovedProvider(account.provider.status)) return NextResponse.json({ error: 'provider_not_approved' }, { status: 403 });
 
   try {
     const result = await unlockProviderLeadContact(prisma, {

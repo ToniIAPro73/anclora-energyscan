@@ -115,14 +115,4 @@ describe('PATCH /api/admin/providers/[id]/status', () => {
       data: { status: 'PREFERRED' },
     }));
   });
-
-  it('is case-sensitive for admin email matching', async () => {
-    process.env.ADMIN_EMAILS = 'Admin@Test.com';
-    (lightAuth as jest.Mock).mockResolvedValue({ user: { email: 'admin@test.com', isAdmin: true } });
-    (prisma.provider.findUnique as jest.Mock).mockResolvedValue({ id: 'prov_123', email: 'provider@test.com', status: 'PENDING' });
-    (prisma.provider.update as jest.Mock).mockResolvedValue({ id: 'prov_123', status: 'VERIFIED' });
-
-    const res = await PATCH(makeRequest({ status: 'VERIFIED' }), routeParams);
-    expect(res.status).toBe(200);
-  });
 });

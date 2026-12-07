@@ -1,4 +1,4 @@
-import { confirmedEmail } from '@/lib/auth/email-proof';
+import { allowPublicAction } from '@/lib/rate-limit';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -19,6 +19,10 @@ const schema = z.object({
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'provider_invalid' }, { status: 400 });
+
+  if (!(await allowPublicAction('provider_register', req.headers))) {
+    return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
+  }
 
   const session = await lightAuth().catch(() => null);
   const userId = session?.user?.id ?? null;
@@ -62,23 +66,10 @@ export async function POST(req: Request) {
     trackEvent('provider_signup_completed', { providerId: provider.id, source: 'provider_register' });
   }
 
-  // An existing company can only be claimed by the owner of its contact address.
-  if (userId && preexisting && provider.email?.toLowerCase() !== confirmedEmail(session)) {
-    return NextResponse.json({ error: 'provider_claimed' }, { status: 409 });
-  }
-
+  // A registration only links the record it creates (pending approval). Existing companies are linked by an administrator.
   if (userId) {
-    // Check if this Provider is already linked to a different user
-    const existingLink = await prisma.providerAccount.findUnique({ where: { providerId: provider.id } });
-    if (existingLink && existingLink.userId !== userId) {
-      // Provider belongs to another user - cannot claim it
-      return NextResponse.json({ error: 'provider_claimed' }, { status: 409 });
-    }
-    if (!existingLink) {
-      await prisma.providerAccount.create({
-        data: { userId, providerId: provider.id },
-      });
-    }
+    if (preexisting) return NextResponse.json({ error: 'provider_claimed' }, { status: 409 });
+    await prisma.providerAccount.create({ data: { userId, providerId: provider.id } });
   }
 
   return NextResponse.json({ ok: true, provider: { id: provider.id, status: provider.status } });

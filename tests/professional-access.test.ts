@@ -64,7 +64,8 @@ describe('professional access API', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload).toMatchObject({ duplicate: true, id: 'par_existing', status: 'APPROVED' });
+    // An anonymous caller learns nothing about someone else's request.
+    expect(payload).toEqual({ ok: true, duplicate: true });
     expect(prisma.professionalAccessRequest.create).not.toHaveBeenCalled();
   });
 

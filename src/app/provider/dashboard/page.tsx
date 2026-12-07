@@ -1,3 +1,4 @@
+import { APPROVED_PROVIDER_STATUSES } from '@/lib/provider-access';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { BadgeCheck, CircleAlert, Coins, OctagonX, Trophy, Users } from 'lucide-react';
@@ -7,32 +8,19 @@ import { prisma } from '@/lib/prisma';
 import { getMonetizationCopy } from '@/lib/monetization/i18n';
 import { normalizeLanguage, PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
 
-const APPROVED_STATUSES = ['VERIFIED', 'PREFERRED', 'EXCLUSIVE'];
+const APPROVED_STATUSES = APPROVED_PROVIDER_STATUSES;
 
 export default async function ProviderDashboardPage() {
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const copy = getMonetizationCopy(language).provider;
   const session = await auth().catch(() => null);
 
-  let account = session?.user?.id
+  const account = session?.user?.id
     ? await prisma.providerAccount.findUnique({
         where: { userId: session.user.id },
         include: { provider: { include: { leads: true } } },
       })
     : null;
-
-  // Auto-link: if user has no ProviderAccount but registered with their email, link now
-  if (!account && session?.user?.id && session.user.emailConfirmed && session.user.email) {
-    const unclaimed = await prisma.provider.findFirst({
-      where: { email: session.user.email, accounts: { is: null } },
-    });
-    if (unclaimed) {
-      account = await prisma.providerAccount.create({
-        data: { userId: session.user.id, providerId: unclaimed.id },
-        include: { provider: { include: { leads: true } } },
-      });
-    }
-  }
 
   const leads = account?.provider.leads || [];
   const unlocked = leads.filter((lead) => lead.contactUnlockedAt).length;

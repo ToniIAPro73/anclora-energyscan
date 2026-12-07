@@ -16,5 +16,6 @@ declare module 'next-auth/jwt' {
   interface JWT {
     isAdmin?: boolean;
     viaIdentity?: boolean;
+    stamp?: string | null;
   }
 }

@@ -1,3 +1,4 @@
+import { isApprovedProvider } from '@/lib/provider-access';
 import { NextResponse } from 'next/server';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
@@ -9,6 +10,7 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const account = await prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } });
   if (!account) return NextResponse.json({ leads: [], credits: 0 });
+  if (!isApprovedProvider(account.provider.status)) return NextResponse.json({ error: 'provider_not_approved' }, { status: 403 });
   const leads = await prisma.lead.findMany({
     where: { providerId: account.providerId },
     include: { assessment: true },

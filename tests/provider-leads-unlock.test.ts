@@ -49,7 +49,7 @@ describe('provider lead unlock and status APIs', () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
     (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({
       providerId: 'prov_123',
-      provider: { leadCreditsBalance: 2 },
+      provider: { status: 'VERIFIED', leadCreditsBalance: 2 },
     });
     (prisma.lead.findFirst as jest.Mock).mockResolvedValue({
       id: 'lead_123',
@@ -90,7 +90,7 @@ describe('provider lead unlock and status APIs', () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
     (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({
       providerId: 'prov_123',
-      provider: { leadCreditsBalance: 2 },
+      provider: { status: 'VERIFIED', leadCreditsBalance: 2 },
     });
     (prisma.lead.findFirst as jest.Mock).mockResolvedValue({
       id: 'lead_123',
@@ -117,7 +117,7 @@ describe('provider lead unlock and status APIs', () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
     (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({
       providerId: 'prov_123',
-      provider: { leadCreditsBalance: 0 },
+      provider: { status: 'VERIFIED', leadCreditsBalance: 0 },
     });
     (prisma.lead.findFirst as jest.Mock).mockResolvedValue({
       id: 'lead_123',
@@ -135,7 +135,7 @@ describe('provider lead unlock and status APIs', () => {
 
   it('changes commercial status for own lead', async () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
-    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123' });
+    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123', provider: { status: 'VERIFIED' } });
     (prisma.lead.findFirst as jest.Mock).mockResolvedValue({ id: 'lead_123', providerId: 'prov_123' });
     (prisma.lead.update as jest.Mock).mockResolvedValue({
       id: 'lead_123',
@@ -158,7 +158,7 @@ describe('provider lead unlock and status APIs', () => {
 
   it('rejects arbitrary lead status', async () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
-    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123' });
+    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123', provider: { status: 'VERIFIED' } });
 
     const response = await POST_STATUS(new Request('http://localhost:3000/api/provider/leads/lead_123/status', {
       method: 'POST',
@@ -171,7 +171,7 @@ describe('provider lead unlock and status APIs', () => {
 
   it('does not mutate another provider lead', async () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
-    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123' });
+    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123', provider: { status: 'VERIFIED' } });
     (prisma.lead.findFirst as jest.Mock).mockResolvedValue(null);
 
     const response = await POST_STATUS(new Request('http://localhost:3000/api/provider/leads/lead_other/status', {

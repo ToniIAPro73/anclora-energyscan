@@ -37,7 +37,7 @@ describe('POST /api/provider/credits/checkout', () => {
 
   it('creates provider lead pack checkout with unambiguous metadata', async () => {
     (lightAuth as jest.Mock).mockResolvedValue({ user: { id: 'user_123' } });
-    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123' });
+    (prisma.providerAccount.findUnique as jest.Mock).mockResolvedValue({ providerId: 'prov_123', provider: { status: 'VERIFIED' } });
     mockCreateSession.mockResolvedValue({ id: 'cs_provider_123', url: 'https://checkout.stripe.com/c/pay/cs_provider_123' });
 
     const response = await POST(new Request('http://localhost:3000/api/provider/credits/checkout', {

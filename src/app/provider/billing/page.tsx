@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { isApprovedProvider } from '@/lib/provider-access';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Coins, ShieldCheck } from 'lucide-react';
@@ -19,6 +21,7 @@ export default async function ProviderBillingPage({ searchParams }: { searchPara
     ? await prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } })
     : null;
 
+  if (account && !isApprovedProvider(account.provider.status)) redirect('/provider/dashboard');
   return (
     <div className="min-h-screen app-shell">
       {session?.user ? (

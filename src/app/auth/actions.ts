@@ -2,7 +2,7 @@
 
 import { AuthError } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, hashToken } from '@/lib/password';
 import { auth, signIn, signOut as authSignOut } from '@/auth';
@@ -11,7 +11,8 @@ import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link'
 import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/lib/account-email';
 import type { AuthFormErrorKey } from '@/lib/auth-errors';
-import { getDefaultDashboardPathForEmail } from '@/lib/auth/roles.server';
+import { getDefaultDashboardPathForUser } from '@/lib/auth/roles.server';
+import { allowPublicAction } from '@/lib/rate-limit';
 
 type AuthActionState = {
   ok?: boolean;
@@ -31,10 +32,9 @@ function authErrorKey(error: unknown): AuthFormErrorKey {
   return error instanceof AuthError && error.type === 'CredentialsSignin' ? 'authErrorCredentialsSignin' : 'authErrorGeneric';
 }
 
-/** Role-specific landing pages apply only to verified addresses. */
 async function dashboardPathFor(email: string) {
-  const user = await prisma.user.findUnique({ where: { email }, select: { emailVerified: true } });
-  return user?.emailVerified ? getDefaultDashboardPathForEmail(email) : '/dashboard';
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  return user ? getDefaultDashboardPathForUser(user.id) : '/dashboard';
 }
 
 export async function signInWithEmail(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
@@ -62,6 +62,8 @@ export async function signUpWithEmail(_: AuthActionState, formData: FormData): P
 
   if (!email || !password || password.length < 8) return { error: 'authInvalidSignup' };
   if (password !== value(formData, 'confirmPassword')) return { error: 'authPasswordMismatch' };
+  // Hidden field only an automated submitter fills in.
+  if (value(formData, 'website') || !(await allowPublicAction('signup', headers()))) return { error: 'authRateLimited' };
 
   try {
     const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } });
@@ -95,8 +97,10 @@ function mailLanguage() {
 }
 
 export async function requestPasswordReset(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  // Same answer whether or not the account exists.
-  await sendPasswordResetEmail(normalizeEmail(value(formData, 'email')), mailLanguage());
+  // Same answer whether or not the account exists, and when the client is over the limit.
+  if (await allowPublicAction('password_reset', headers())) {
+    await sendPasswordResetEmail(normalizeEmail(value(formData, 'email')), mailLanguage());
+  }
   return { ok: true };
 }
 
@@ -115,6 +119,8 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
   }
 
   await prisma.$transaction([
+    // First proof of the mailbox: drop sign-in methods that were attached without it.
+    ...(resetToken.user?.emailVerified ? [] : [prisma.account.deleteMany({ where: { userId: resetToken.userId } })]),
     prisma.user.update({
       where: { id: resetToken.userId },
       // Using the emailed link proves ownership of the address.

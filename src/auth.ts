@@ -1,3 +1,4 @@
+import { getCredentialStamp, isSessionCurrent } from '@/lib/auth/session-validity';
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import GitHub from 'next-auth/providers/github';
@@ -12,7 +13,7 @@ import { lightAuth } from '@/auth.config';
 import { getIdentityEnv, getIdentityLogoutUrl, IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID } from '@/lib/identity';
 import { authorizeIdentitySignIn } from '@/lib/identity-access';
 import { logIdentityLinkEvent } from '@/lib/identity-link';
-import { providerProvesEmail } from '@/lib/auth/email-proof';
+import { blockedNewSignInMethod } from '@/lib/auth/email-proof';
 import { resolveEmailConfirmed } from '@/lib/account-email';
 
 const oauth = getOAuthEnv();
@@ -97,13 +98,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ account, profile }) {
       if (!account || account.provider === 'credentials') return true;
       const session = await lightAuth().catch(() => null);
-      // An unverified account accepts a new sign-in method only if that provider proves its address.
-      if (session?.user?.id && !session.user.emailConfirmed && !providerProvesEmail(account.provider, profile, session.user.email)) {
+      const blocked = session?.user?.id ? blockedNewSignInMethod(account.provider, profile, session) : null;
+      if (blocked) {
         const linked = await prisma.account.findUnique({
           where: { provider_providerAccountId: { provider: account.provider, providerAccountId: account.providerAccountId } },
           select: { userId: true },
         });
-        if (!linked) return '/auth/verify-email';
+        if (!linked) return blocked;
       }
       if (account.provider !== IDENTITY_PROVIDER_ID) return true;
       return authorizeIdentitySignIn({
@@ -117,8 +118,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user, account, profile, trigger }) {
       if (account) token.viaIdentity = account.provider === IDENTITY_PROVIDER_ID;
       if (user?.id) token.sub = user.id;
+      if (account && user?.id) token.stamp = await getCredentialStamp(user.id);
+      else if (!(await isSessionCurrent(token))) return null;
       if (account && user?.id) token.emailConfirmed = await resolveEmailConfirmed(user.id, account.provider, profile);
-      token.isAdmin = Boolean(token.emailConfirmed && isAdmin(token.email));
+      token.isAdmin = Boolean(token.emailConfirmed && isAdmin(token.sub));
       if (trigger === 'update' && token.sub) {
         const fresh = await prisma.user.findUnique({
           where: { id: token.sub },
@@ -136,7 +139,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && token.picture !== undefined) session.user.image = token.picture as string | null;
       if (session.user) {
         session.user.emailConfirmed = token.emailConfirmed === true;
-        session.user.isAdmin = session.user.emailConfirmed && isAdmin(session.user.email);
+        session.user.isAdmin = session.user.emailConfirmed && isAdmin(session.user.id);
       }
       if (session.user && token.viaIdentity) session.user.identityLogoutUrl = getIdentityLogoutUrl();
       return session;

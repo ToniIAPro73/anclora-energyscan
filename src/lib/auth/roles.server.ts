@@ -2,24 +2,18 @@ import { prisma } from '@/lib/prisma';
 import { isAdmin } from '@/lib/is-admin';
 import { getDefaultDashboardPath, type AppUserRole } from './roles';
 
-export async function getUserRoleForEmail(email?: string | null): Promise<AppUserRole> {
-  const normalized = email?.trim().toLowerCase();
-  if (!normalized) return 'anonymous';
-  if (isAdmin(normalized)) return 'admin';
+/** Landing role of an account. Privileges apply only once its address is verified. */
+export async function getUserRole(userId?: string | null): Promise<AppUserRole> {
+  if (!userId) return 'anonymous';
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, emailVerified: true } });
+  if (!user) return 'anonymous';
+  if (!user.emailVerified || !user.email) return 'user';
+  if (isAdmin(userId)) return 'admin';
 
   const [provider, professional] = await Promise.all([
-    prisma.provider.findFirst({
-      where: {
-        email: normalized,
-        OR: [
-          { accounts: { isNot: null } },
-          { status: { in: ['VERIFIED', 'PREFERRED', 'EXCLUSIVE'] } },
-        ],
-      },
-      select: { id: true },
-    }),
+    prisma.providerAccount.findUnique({ where: { userId }, select: { id: true } }),
     prisma.professionalAccessRequest.findFirst({
-      where: { email: normalized, status: 'APPROVED' },
+      where: { email: user.email.toLowerCase(), status: 'APPROVED' },
       select: { id: true },
     }),
   ]);
@@ -29,6 +23,6 @@ export async function getUserRoleForEmail(email?: string | null): Promise<AppUse
   return 'user';
 }
 
-export async function getDefaultDashboardPathForEmail(email?: string | null): Promise<string> {
-  return getDefaultDashboardPath(await getUserRoleForEmail(email));
+export async function getDefaultDashboardPathForUser(userId?: string | null): Promise<string> {
+  return getDefaultDashboardPath(await getUserRole(userId));
 }

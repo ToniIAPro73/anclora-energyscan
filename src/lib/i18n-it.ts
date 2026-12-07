@@ -209,6 +209,7 @@ export const dictionaryIT = {
   authPasswordMismatch: "Le password non coincidono.",
   authInvalidSignup: "Inserisci un'e-mail valida e una password di almeno 8 caratteri.",
   authAccountExists: "Esiste già un account con questa e-mail.",
+  authRateLimited: "Non è stato possibile completare la registrazione. Riprova più tardi.",
   authNamePlaceholder: "Il tuo nome",
   authHaveAccount: "Hai già un account?",
   socialComingSoon: "Prossimamente",

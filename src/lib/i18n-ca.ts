@@ -510,6 +510,7 @@ export const dictionaryCA = {
   authPasswordMismatch: "Les contrasenyes no coincideixen.",
   authInvalidSignup: "Introdueix un correu vàlid i una contrasenya d'almenys 8 caràcters.",
   authAccountExists: "Ja existeix un compte amb aquest correu.",
+  authRateLimited: "No hem pogut completar el registre. Torna-ho a provar més tard.",
   authNamePlaceholder: "El teu nom",
   authHaveAccount: "Ja tens compte?",
   socialComingSoon: "Properament",

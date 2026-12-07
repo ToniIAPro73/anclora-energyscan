@@ -1,3 +1,4 @@
+import { isApprovedProvider } from '@/lib/provider-access';
 import { NextResponse } from 'next/server';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
@@ -14,8 +15,9 @@ function appUrl(req: Request) {
 export async function POST(req: Request) {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  const account = await prisma.providerAccount.findUnique({ where: { userId: session.user.id } });
+  const account = await prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } });
   if (!account) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
+  if (!isApprovedProvider(account.provider.status)) return NextResponse.json({ error: 'provider_not_approved' }, { status: 403 });
 
   const configuredPrice = process.env.STRIPE_PRICE_PROVIDER_LEAD_PACK;
   const lineItem = configuredPrice ? { price: configuredPrice, quantity: 1 } : {

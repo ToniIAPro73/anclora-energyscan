@@ -18,6 +18,7 @@ export type AuthFormErrorKey =
   | 'authInvalidSignup'
   | 'authPasswordMismatch'
   | 'authAccountExists'
+  | 'authRateLimited'
   | 'resetInvalid';
 
 export function getAuthErrorMessageKey(errorCode: string | null | undefined): AuthErrorMessageKey {

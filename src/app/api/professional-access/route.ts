@@ -1,3 +1,4 @@
+import { allowPublicAction } from '@/lib/rate-limit';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -16,6 +17,9 @@ const schema = z.object({
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
+  if (!(await allowPublicAction('professional_request', req.headers))) {
+    return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
+  }
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.professionalAccessRequest.findFirst({
     where: { email },
@@ -25,8 +29,6 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       duplicate: true,
-      id: existing.id,
-      status: existing.status,
     });
   }
   const request = await prisma.professionalAccessRequest.create({ data: { ...parsed.data, email } });

@@ -1,3 +1,4 @@
+import { isApprovedProvider } from '@/lib/provider-access';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { lightAuth as auth } from '@/auth.config';
@@ -14,8 +15,9 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const session = await auth().catch(() => null);
   if (!session?.user?.id) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const account = await prisma.providerAccount.findUnique({ where: { userId: session.user.id } });
+  const account = await prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } });
   if (!account) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
+  if (!isApprovedProvider(account.provider.status)) return NextResponse.json({ error: 'provider_not_approved' }, { status: 403 });
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'invalid_payload' }, { status: 400 });

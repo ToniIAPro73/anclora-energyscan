@@ -36,6 +36,8 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
       <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
 
+        {mode === 'signup' && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />}
+
         {mode === 'signup' && (
           <Field id="name" label={t.authFieldName}>
             <input id="name" name="name" type="text" autoComplete="name" required placeholder={t.authNamePlaceholder} className="auth-input" />

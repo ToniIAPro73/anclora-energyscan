@@ -15,3 +15,14 @@ export function providerProvesEmail(provider: string, profile: unknown, accountE
     && typeof claims.email === 'string'
     && claims.email.toLowerCase() === accountEmail?.toLowerCase();
 }
+
+/**
+ * Auth.js would silently attach any new provider to whoever is signed in. For a provider not yet linked this returns
+ * where to send the person, or null to continue: only a provider proving the same address, or Identity from a
+ * verified account (which additionally demands the explicit linking intent), may go on.
+ */
+export function blockedNewSignInMethod(provider: string, profile: unknown, session: SessionLike): string | null {
+  if (!session?.user || providerProvesEmail(provider, profile, session.user.email)) return null;
+  if (!session.user.emailConfirmed) return '/auth/verify-email';
+  return provider === 'anclora-identity' ? null : '/auth?error=AccessDenied';
+}

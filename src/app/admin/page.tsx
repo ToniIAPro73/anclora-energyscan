@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { Activity, BarChart3, BriefcaseBusiness, FileText, ShieldCheck, UserRound, Users } from 'lucide-react';
@@ -117,6 +118,7 @@ function money(cents: number, locale: string) {
 
 export default async function AdminDashboardPage() {
   const session = await auth().catch(() => null);
+  if (!session?.user?.isAdmin) redirect('/auth?callbackUrl=/admin');
   const language = normalizeLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value);
   const t = copy[language] ?? copy.es;
   const locale = language === 'en' ? 'en-GB' : language === 'de' ? 'de-DE' : 'es-ES';

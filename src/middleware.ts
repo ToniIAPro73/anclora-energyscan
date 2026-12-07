@@ -22,7 +22,7 @@ export default lightAuth((req) => {
     }
     if (!admin) {
       // An allow-listed address still has to prove ownership: send it to do so instead of a bare 403.
-      if (isAdmin(email) && !req.auth?.user?.emailConfirmed) return NextResponse.redirect(new URL('/auth/verify-email', req.nextUrl));
+      if (isAdmin(req.auth?.user?.id) && !req.auth?.user?.emailConfirmed) return NextResponse.redirect(new URL('/auth/verify-email', req.nextUrl));
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
     return NextResponse.next();

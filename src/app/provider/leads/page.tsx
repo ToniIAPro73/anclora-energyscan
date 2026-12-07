@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { isApprovedProvider } from '@/lib/provider-access';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { CalendarDays, Home, MapPin, ShieldAlert, Zap } from 'lucide-react';
@@ -14,8 +16,9 @@ export default async function ProviderLeadsPage() {
   const copy = getMonetizationCopy(language).provider;
   const session = await auth().catch(() => null);
   const account = session?.user?.id ? await prisma.providerAccount.findUnique({ where: { userId: session.user.id }, include: { provider: true } }) : null;
-  const leads = account ? await prisma.lead.findMany({ where: { providerId: account.providerId }, include: { assessment: true }, orderBy: { createdAt: 'desc' } }) : [];
+  const leads = account && isApprovedProvider(account.provider.status) ? await prisma.lead.findMany({ where: { providerId: account.providerId }, include: { assessment: true }, orderBy: { createdAt: 'desc' } }) : [];
   const locale = language === 'en' ? 'en-GB' : language === 'de' ? 'de-DE' : 'es-ES';
+  if (account && !isApprovedProvider(account.provider.status)) redirect('/provider/dashboard');
   return (
     <div className="min-h-screen app-shell">
       {session?.user ? (

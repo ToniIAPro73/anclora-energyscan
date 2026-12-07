@@ -1,4 +1,4 @@
-import { confirmedEmail, providerProvesEmail } from '@/lib/auth/email-proof';
+import { blockedNewSignInMethod, confirmedEmail, providerProvesEmail } from '@/lib/auth/email-proof';
 import { confirmEmail, resolveEmailConfirmed, sendPasswordResetEmail } from '@/lib/account-email';
 import { authConfig } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
@@ -25,19 +25,23 @@ const session = (token: Record<string, unknown>) =>
   });
 
 describe('an address grants privileges only once proven', () => {
-  const previous = process.env.ADMIN_EMAILS;
-  beforeAll(() => { process.env.ADMIN_EMAILS = 'admin@example.com'; });
-  afterAll(() => { process.env.ADMIN_EMAILS = previous; });
+  const previous = process.env.ADMIN_USER_IDS;
+  beforeAll(() => { process.env.ADMIN_USER_IDS = 'u1'; });
+  afterAll(() => { process.env.ADMIN_USER_IDS = previous; });
   beforeEach(() => jest.clearAllMocks());
 
-  it('denies admin to an allow-listed but unverified session, including tokens issued before the rule', () => {
+  it('denies admin to a granted but unverified session, including tokens issued before the rule', () => {
     expect(session({}).user.isAdmin).toBe(false);
     expect(session({ isAdmin: true }).user.isAdmin).toBe(false);
     expect(confirmedEmail(session({}))).toBeNull();
   });
 
-  it('grants admin to an allow-listed verified session', () => {
+  it('grants admin to a granted account with a verified address', () => {
     expect(session({ emailConfirmed: true }).user.isAdmin).toBe(true);
+  });
+
+  it('never grants admin to another account holding the same address', () => {
+    expect(session({ sub: 'intruder', emailConfirmed: true }).user.isAdmin).toBe(false);
   });
 
   it('accepts a provider proof only for the same verified address', () => {
@@ -47,6 +51,16 @@ describe('an address grants privileges only once proven', () => {
     expect(providerProvesEmail('anclora-identity', profile, 'b@example.com')).toBe(false);
     expect(providerProvesEmail('google', { ...profile, email_verified: false }, 'a@example.com')).toBe(false);
     expect(providerProvesEmail('github', profile, 'a@example.com')).toBe(false);
+  });
+
+  it('never attaches an unproven provider to the signed-in account', () => {
+    const session = { user: { email: 'a@example.com', emailConfirmed: true } };
+    const other = { email: 'other@example.com', email_verified: true };
+    expect(blockedNewSignInMethod('google', other, session)).toBe('/auth?error=AccessDenied');
+    expect(blockedNewSignInMethod('github', { email: 'a@example.com' }, session)).toBe('/auth?error=AccessDenied');
+    expect(blockedNewSignInMethod('google', { email: 'a@example.com', email_verified: true }, session)).toBeNull();
+    expect(blockedNewSignInMethod('anclora-identity', other, { user: { email: 'a@example.com' } })).toBe('/auth/verify-email');
+    expect(blockedNewSignInMethod('google', other, null)).toBeNull();
   });
 
   it('does not verify a password sign-in', async () => {
