@@ -15,6 +15,7 @@
 | tsc, lint, Jest | PASS (85 suites, 589 tests) |
 | E2E contra Identity local: rechazo por email, vinculación, login, logout, identidad nueva, alta local | PASS |
 | Visual: 1366×768, 390 y 320 px, claro/oscuro, 7 idiomas | PASS |
+| Producción (energyscan.anclora.com, a477b46): E2E 13/13 y matriz visual | PASS |
 
 ## 3. NOT_RUN
 Google/GitHub (no cambia su flujo), pagos Stripe (sin cambios).

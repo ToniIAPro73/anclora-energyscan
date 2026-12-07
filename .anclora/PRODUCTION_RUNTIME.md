@@ -155,7 +155,7 @@ QA_CREATE_IF_MISSING=true
 QA_DELETE_AFTER_TEST=false
 QA_CREATION_CONFIRMATION_REQUIRED=false
 QA_PERSISTENT_IDENTITY=qa.energyscan@anclora.local
-QA_SECONDARY_IDENTITIES=qa.energyscan.signup@anclora.local (local direct signup), qa.energyscan.sso@anclora.local (Identity only); passwords in .env.qa.local
+QA_SECONDARY_IDENTITIES=qa.energyscan.signup@anclora.local and qa.energyscan.signup.prod@anclora.local (direct signup), qa.energyscan.sso@anclora.local (Identity only); passwords in .env.qa.local
 QA_DATA_ISOLATION_MODEL=USER_OWNED_RECORDS
 QA_WRITE_SCOPE=authenticated QA user records only; exclude unowned/demo records and never query or mutate another owner's records
 
