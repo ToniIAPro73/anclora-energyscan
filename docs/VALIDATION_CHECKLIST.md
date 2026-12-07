@@ -15,6 +15,7 @@
 | tsc, lint, Jest (595), build | PASS |
 | E2E local de endurecimiento | PASS (10/10) |
 | E2E local de Identity, incluido «no vincular sin pedirlo» | PASS (13/13) |
+| Producción (95a9969): endurecimiento 10/10, Identity 13/13 | PASS |
 
 ## 3. NOT_RUN
 Pagos Stripe y flujo real de Google/GitHub.
