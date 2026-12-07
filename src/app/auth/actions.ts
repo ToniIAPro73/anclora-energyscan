@@ -2,14 +2,19 @@
 
 import { AuthError } from 'next-auth';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { createPasswordResetToken, hashPassword, hashToken } from '@/lib/password';
-import { signIn, signOut as authSignOut } from '@/auth';
+import { auth, signIn, signOut as authSignOut } from '@/auth';
+import { IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID, toIdentityLocale } from '@/lib/identity';
+import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link';
+import { PREFERENCE_COOKIE_NAMES } from '@/lib/preferences';
+import type { AuthFormErrorKey } from '@/lib/auth-errors';
 import { getDefaultDashboardPathForEmail } from '@/lib/auth/roles.server';
 
 type AuthActionState = {
   ok?: boolean;
-  error?: string;
+  error?: AuthFormErrorKey;
   resetUrl?: string;
 };
 
@@ -22,12 +27,8 @@ function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-function authErrorMessage(error: unknown) {
-  if (error instanceof AuthError) {
-    if (error.type === 'CredentialsSignin') return 'Email o contraseña incorrectos.';
-    return 'No se pudo completar la autenticación.';
-  }
-  return error instanceof Error ? error.message : 'No se pudo completar la autenticación.';
+function authErrorKey(error: unknown): AuthFormErrorKey {
+  return error instanceof AuthError && error.type === 'CredentialsSignin' ? 'authErrorCredentialsSignin' : 'authErrorGeneric';
 }
 
 export async function signInWithEmail(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
@@ -42,7 +43,7 @@ export async function signInWithEmail(_: AuthActionState, formData: FormData): P
     });
   } catch (error) {
     if ((error as Error & { digest?: string }).digest?.startsWith('NEXT_REDIRECT')) throw error;
-    return { error: authErrorMessage(error) };
+    return { error: authErrorKey(error) };
   }
 
   return { ok: true };
@@ -53,13 +54,12 @@ export async function signUpWithEmail(_: AuthActionState, formData: FormData): P
   const email = normalizeEmail(value(formData, 'email'));
   const password = value(formData, 'password');
 
-  if (!email || !password || password.length < 8) {
-    return { error: 'Introduce un email válido y una contraseña de al menos 8 caracteres.' };
-  }
+  if (!email || !password || password.length < 8) return { error: 'authInvalidSignup' };
+  if (password !== value(formData, 'confirmPassword')) return { error: 'authPasswordMismatch' };
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (existing) return { error: 'Ya existe una cuenta con ese email.' };
+    const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } });
+    if (existing) return { error: 'authAccountExists' };
 
     await prisma.user.create({
       data: {
@@ -76,7 +76,7 @@ export async function signUpWithEmail(_: AuthActionState, formData: FormData): P
     });
   } catch (error) {
     if ((error as Error & { digest?: string }).digest?.startsWith('NEXT_REDIRECT')) throw error;
-    return { error: authErrorMessage(error) };
+    return { error: authErrorKey(error) };
   }
 
   return { ok: true };
@@ -116,7 +116,7 @@ export async function requestPasswordReset(_: AuthActionState, formData: FormDat
 export async function resetPassword(_: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const token = value(formData, 'token');
   const password = value(formData, 'password');
-  if (!token || password.length < 8) return { error: 'El enlace no es válido o la contraseña es demasiado corta.' };
+  if (!token || password.length < 8) return { error: 'resetInvalid' };
 
   const resetToken = await prisma.passwordResetToken.findUnique({
     where: { tokenHash: hashToken(token) },
@@ -124,7 +124,7 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
   });
 
   if (!resetToken || resetToken.usedAt || resetToken.expires.getTime() < Date.now()) {
-    return { error: 'El enlace de recuperación ha caducado o ya fue usado.' };
+    return { error: 'resetInvalid' };
   }
 
   await prisma.$transaction([
@@ -141,10 +141,44 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
   redirect('/auth?reset=success');
 }
 
+function identityParams() {
+  return { ui_locales: toIdentityLocale(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value) };
+}
+
 export async function signInWithProvider(formData: FormData) {
   const provider = value(formData, 'provider');
+  if (provider === IDENTITY_PROVIDER_ID) {
+    cookies().delete({ name: IDENTITY_LINK_COOKIE, path: '/api/auth' });
+    await signIn(IDENTITY_PROVIDER_ID, { redirectTo: '/dashboard' }, identityParams());
+    return;
+  }
   if (provider !== 'google' && provider !== 'github') redirect('/auth?error=invalid-provider');
   await signIn(provider, { redirectTo: '/dashboard' });
+}
+
+/** Explicit linking: only a signed-in user, from Settings, can attach an Identity to their account. */
+export async function linkIdentity() {
+  const session = await auth();
+  if (!session?.user?.id) redirect('/auth?callbackUrl=/settings');
+  cookies().set(IDENTITY_LINK_COOKIE, session.user.id, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/api/auth',
+    maxAge: 300,
+  });
+  await signIn(IDENTITY_PROVIDER_ID, { redirectTo: '/settings?identity=linked' }, identityParams());
+}
+
+export async function unlinkIdentity() {
+  const session = await auth();
+  if (!session?.user?.id) redirect('/auth?callbackUrl=/settings');
+  const { canUnlink } = await getIdentityLinkState(session.user.id);
+  if (canUnlink) {
+    await prisma.account.deleteMany({ where: { userId: session.user.id, provider: IDENTITY_PROVIDER_ID } });
+    await logIdentityLinkEvent('identity_unlinked', session.user.id);
+  }
+  redirect('/settings');
 }
 
 export async function signOut() {

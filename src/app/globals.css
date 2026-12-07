@@ -442,3 +442,52 @@ select option:checked {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   transform: scale(1.1);
 }
+
+/* Auth screens — theme-aware (app theme class, not the OS media query). */
+.auth-screen {
+  --auth-link: #00DC82;
+  background:
+    radial-gradient(circle at top, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%),
+    var(--bg);
+}
+.light .auth-screen,
+.light.auth-screen { --auth-link: #006B44; }
+.auth-card {
+  background: color-mix(in srgb, var(--elevated) 88%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
+  box-shadow: 0 32px 80px -40px rgba(0, 220, 130, 0.35);
+  transition: transform 300ms ease-out, box-shadow 300ms ease-out;
+}
+@media (hover: hover) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .auth-card:hover {
+    transform: scale(1.018);
+    box-shadow: 0 48px 100px -35px rgba(0, 220, 130, 0.55);
+  }
+}
+.auth-input {
+  height: 2.5rem;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  outline: none;
+}
+.auth-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.auth-screen button:focus-visible,
+.auth-screen a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.auth-link { color: var(--auth-link, var(--accent)); }
+.auth-link:hover { text-decoration: underline; }
+.auth-rule { background: var(--border); }
+.auth-box,
+.auth-social { border-color: var(--border); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.auth-social:enabled:hover { border-color: var(--accent); }
+/* Anclora Identity button: same gold treatment as the canonical Impulso integration. */
+.auth-identity { border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.1); color: #FDE68A; }
+.auth-identity:enabled:hover { background: rgba(251, 191, 36, 0.2); }
+.light .auth-identity { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); color: #92400E; }
+.light .auth-identity:enabled:hover { background: rgba(245, 158, 11, 0.2); }
+.auth-error { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); color: #FCA5A5; }
+.light .auth-error { color: #A32626; }

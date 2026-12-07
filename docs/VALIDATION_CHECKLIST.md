@@ -1,22 +1,23 @@
-# Checklist de validación — fuente canónica del flujo en Governance (2026-10-30)
+# Checklist de validación — Anclora Identity SSO (2026-12-07)
 
 > Se sobrescribe en cada entrega; el historial queda en Git.
 
-**Repositorio:** anclora-energyscan
-**Rama:** development
-**Datos:** no se usaron ni modificaron datos de aplicación.
+**Repositorio:** anclora-energyscan · **Rama:** development
+**Datos:** solo identidades QA dedicadas (`qa.energyscan*@anclora.local`). Sin migraciones.
 
 ## 1. Qué cambia
-- Los contratos locales (`.anclora/PRODUCTION_RUNTIME.md`, `AGENT_PROJECT_CONTEXT.md`, `global/GLOBAL_AGENT_WORKFLOW.md`) dejan de citar `anclora-mods` como fuente canónica del flujo y apuntan a `anclora-governance` (`AGENT_OPERATING_STANDARD` §10). Mods se conserva solo como tooling de hooks y plantilla de checklist.
-- Solo documentación contractual.
+- Acceso directo con Anclora Identity (D-2026-0067), vinculación explícita en Configuración y cierre de sesión central.
+- Pantalla de acceso y registro alineada con el contrato (7 idiomas, claro/oscuro, móvil).
 
-## 2. Ya comprobado por el agente
+## 2. Ya comprobado por el agente (local, base declarada en el contrato)
 | Comprobación | Resultado |
 | --- | --- |
-| `runtime_semantics.py`, enlaces a Governance, `git diff --check` | PASS |
+| tsc, lint, Jest | PASS (85 suites, 589 tests) |
+| E2E contra Identity local: rechazo por email, vinculación, login, logout, identidad nueva, alta local | PASS |
+| Visual: 1366×768, 390 y 320 px, claro/oscuro, 7 idiomas | PASS |
 
 ## 3. NOT_RUN
-Tests, lint, build y E2E de la aplicación: el diff es solo documentación contractual.
+Google/GitHub (no cambia su flujo), pagos Stripe (sin cambios).
 
 ## 4. Para Toni
 Sin pasos manuales. Bloqueante: no.

@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 import type { NextAuthConfig } from 'next-auth';
 import { isAdmin } from '@/lib/is-admin';
+import { getIdentityLogoutUrl } from '@/lib/identity';
 
 // Lightweight config — no Prisma, no heavy providers.
 // Used by both middleware and admin server components so they share
@@ -14,6 +15,7 @@ export const authConfig = {
       if (session.user && token.sub) session.user.id = token.sub;
       if (session.user && token.picture !== undefined) session.user.image = token.picture as string | null;
       if (session.user) session.user.isAdmin = Boolean(token.isAdmin || isAdmin(session.user.email));
+      if (session.user && token.viaIdentity) session.user.identityLogoutUrl = getIdentityLogoutUrl();
       return session;
     },
   },

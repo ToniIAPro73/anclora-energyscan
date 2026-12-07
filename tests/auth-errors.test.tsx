@@ -13,6 +13,8 @@ describe('Auth error messages', () => {
     ['CredentialsSignin', 'authErrorCredentialsSignin'],
     ['OAuthCallback', 'authErrorOAuthCallback'],
     ['OAuthSignin', 'authErrorOAuthSignin'],
+    ['IdentityEmailNotVerified', 'authErrorIdentityEmailNotVerified'],
+    ['IdentityLinkRequired', 'authErrorIdentityLinkRequired'],
   ])('maps %s to its translated message key', (code, key) => {
     expect(getAuthErrorMessageKey(code)).toBe(key);
     expect(dictionaries.es[key as keyof typeof dictionaries.es]).toBeTruthy();
@@ -30,7 +32,7 @@ describe('Auth error messages', () => {
 
   it('uses the clear Spanish message for accounts created with another method', () => {
     expect(dictionaries.es.authErrorAccountNotLinked).toBe(
-      'Ya existe una cuenta con este correo creada con otro método. Entra con el método que usaste al registrarte (por ejemplo GitHub o correo y contraseña).',
+      'Ya existe una cuenta con este correo creada con otro método. Entra con el método que usaste al registrarte (por ejemplo GitHub o correo y contraseña). Después podrás vincular Anclora Identity desde Configuración.',
     );
   });
 

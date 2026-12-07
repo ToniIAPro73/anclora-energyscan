@@ -66,7 +66,13 @@ export default function Navbar({
 
   async function handleSignOut() {
     setAccountOpen(false);
-    await clientSignOut({ callbackUrl: '/', redirect: true });
+    const identityLogoutUrl = liveSession?.user?.identityLogoutUrl;
+    if (!identityLogoutUrl) {
+      await clientSignOut({ callbackUrl: '/', redirect: true });
+      return;
+    }
+    await clientSignOut({ redirect: false });
+    window.location.assign(`${identityLogoutUrl}&post_logout_redirect_uri=${encodeURIComponent(`${window.location.origin}/`)}`);
     router.refresh();
   }
 

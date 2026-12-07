@@ -7,6 +7,8 @@ import { SettingsHeader, SettingsBackLink } from '@/components/SettingsHeader';
 import { lightAuth as auth } from '@/auth.config';
 import { prisma } from '@/lib/prisma';
 import { isAdmin } from '@/lib/is-admin';
+import { getIdentityEnv } from '@/lib/identity';
+import { getIdentityLinkState } from '@/lib/identity-link';
 
 export default async function SettingsPage() {
   const session = await auth().catch(() => null);
@@ -36,6 +38,8 @@ export default async function SettingsPage() {
       : null,
   ]);
 
+  const identity = getIdentityEnv().enabled ? await getIdentityLinkState(session.user.id) : null;
+
   return (
     <div className="min-h-screen app-shell">
       <Navbar
@@ -56,7 +60,7 @@ export default async function SettingsPage() {
         </div>
 
         <div className="mt-8">
-          <AccountSettingsPanel />
+          <AccountSettingsPanel identity={identity} />
         </div>
 
         <SettingsFootnote />

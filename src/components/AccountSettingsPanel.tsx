@@ -5,10 +5,11 @@ import type React from 'react';
 import { useState } from 'react';
 import { PreferenceToggles } from './PreferenceToggles';
 import { usePreferences } from './AppPreferencesProvider';
+import { IdentityLinkCard, type IdentityLinkProps } from './IdentityLinkCard';
 
 type Tab = 'general' | 'notifications' | 'privacy' | 'data';
 
-export function AccountSettingsPanel() {
+export function AccountSettingsPanel({ identity }: { identity?: IdentityLinkProps | null }) {
   const { language, currency, measurementSystem, theme, dictionary: t } = usePreferences();
   const [tab, setTab] = useState<Tab>('general');
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
@@ -43,6 +44,8 @@ export function AccountSettingsPanel() {
       <div>
         {tab === 'general' && (
           <div className="space-y-5">
+            {identity && <IdentityLinkCard {...identity} />}
+
             <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/5">
               <div className="border-b border-white/10 bg-white/[0.04] px-5 py-4">
                 <h2 className="font-heading text-lg font-bold text-premium">{t.settingsSectionInterface}</h2>

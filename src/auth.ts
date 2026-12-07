@@ -7,8 +7,14 @@ import { prisma } from '@/lib/prisma';
 import { verifyPassword } from '@/lib/password';
 import { getOAuthEnv } from '@/lib/auth-env';
 import { isAdmin } from '@/lib/is-admin';
+import { cookies } from 'next/headers';
+import { lightAuth } from '@/auth.config';
+import { getIdentityEnv, getIdentityLogoutUrl, IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID } from '@/lib/identity';
+import { authorizeIdentitySignIn } from '@/lib/identity-access';
+import { logIdentityLinkEvent } from '@/lib/identity-link';
 
 const oauth = getOAuthEnv();
+const identity = getIdentityEnv();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -16,8 +22,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/auth',
+    error: '/auth',
   },
   providers: [
+    identity.enabled
+      ? {
+          id: IDENTITY_PROVIDER_ID,
+          name: 'Anclora Identity',
+          type: 'oidc' as const,
+          issuer: identity.issuer,
+          clientId: identity.clientId,
+          clientSecret: identity.clientSecret,
+          client: { token_endpoint_auth_method: 'client_secret_basic' },
+          authorization: { params: { scope: 'openid profile email' } },
+          checks: ['pkce', 'state', 'nonce'],
+          // Identity serves profile and e-mail claims from userinfo, not from the ID token.
+          idToken: false,
+          profile: (claims: { sub: string; name?: string; email?: string }) => ({
+            id: claims.sub,
+            name: claims.name ?? null,
+            email: claims.email?.toLowerCase() ?? null,
+            image: null,
+          }),
+          // Only the subject link is persisted: EnergyScan never needs Identity's tokens again.
+          account: () => ({}),
+        }
+      : null,
     oauth.google.enabled
       ? Google({
           clientId: oauth.google.clientId!,
@@ -56,8 +86,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ].filter(Boolean) as any[],
+  events: {
+    async linkAccount({ user, account }) {
+      if (account.provider === IDENTITY_PROVIDER_ID && user.id) await logIdentityLinkEvent('identity_linked', user.id);
+    },
+  },
   callbacks: {
-    async jwt({ token, user, trigger }) {
+    async signIn({ account, profile }) {
+      if (account?.provider !== IDENTITY_PROVIDER_ID) return true;
+      const session = await lightAuth().catch(() => null);
+      return authorizeIdentitySignIn({
+        subject: account.providerAccountId,
+        email: profile?.email,
+        emailVerified: profile?.email_verified,
+        currentUserId: session?.user?.id,
+        linkIntentUserId: cookies().get(IDENTITY_LINK_COOKIE)?.value,
+      });
+    },
+    async jwt({ token, user, account, trigger }) {
+      if (account) token.viaIdentity = account.provider === IDENTITY_PROVIDER_ID;
       if (user?.id) token.sub = user.id;
       if (token.email) token.isAdmin = isAdmin(String(token.email));
       if (trigger === 'update' && token.sub) {
@@ -76,6 +123,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && token.sub) session.user.id = token.sub;
       if (session.user && token.picture !== undefined) session.user.image = token.picture as string | null;
       if (session.user) session.user.isAdmin = Boolean(token.isAdmin || isAdmin(session.user.email));
+      if (session.user && token.viaIdentity) session.user.identityLogoutUrl = getIdentityLogoutUrl();
       return session;
     },
   },

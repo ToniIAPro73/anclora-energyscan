@@ -6,9 +6,19 @@ export const AUTH_ERROR_MESSAGE_KEYS = {
   CredentialsSignin: 'authErrorCredentialsSignin',
   OAuthCallback: 'authErrorOAuthCallback',
   OAuthSignin: 'authErrorOAuthSignin',
+  IdentityEmailNotVerified: 'authErrorIdentityEmailNotVerified',
+  IdentityLinkRequired: 'authErrorIdentityLinkRequired',
 } as const;
 
 export type AuthErrorMessageKey = typeof AUTH_ERROR_MESSAGE_KEYS[keyof typeof AUTH_ERROR_MESSAGE_KEYS] | 'authErrorGeneric';
+
+export type AuthFormErrorKey =
+  | 'authErrorCredentialsSignin'
+  | 'authErrorGeneric'
+  | 'authInvalidSignup'
+  | 'authPasswordMismatch'
+  | 'authAccountExists'
+  | 'resetInvalid';
 
 export function getAuthErrorMessageKey(errorCode: string | null | undefined): AuthErrorMessageKey {
   if (typeof errorCode !== 'string') return 'authErrorGeneric';
