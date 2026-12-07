@@ -14,6 +14,7 @@
 | --- | --- |
 | tsc, lint, Jest (594), build | PASS |
 | E2E local, incluido administrador simulado con cuenta QA | PASS (13/13) |
+| Producción (5980963): verificación y recuperación 10/10, Identity 12/12, correos `delivered` en Resend | PASS |
 
 ## 3. NOT_RUN
 Pagos Stripe y flujo real de Google/GitHub (sin cambios en ellos).

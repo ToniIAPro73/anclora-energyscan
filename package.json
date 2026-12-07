@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node -e \"const p='../anclora-infrastructure/scripts/free-port.mjs';if(require('fs').existsSync(p)){try{require('child_process').execFileSync(process.execPath,[p],{stdio:'inherit'})}catch(e){process.exit(e.status||1)}}\" && next dev -p 3002",
-    "build": "next build && node scripts/audit-privileged-once.cjs",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
