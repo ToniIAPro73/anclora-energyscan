@@ -1,24 +1,22 @@
-# Checklist de validación — Autorización explícita, sesiones y abuso (2026-12-07)
+# Checklist de validación — Diseño adaptable (2026-12-08)
 
 > Se sobrescribe en cada entrega; el historial queda en Git.
 
-**Repositorio:** anclora-energyscan · **Rama:** development
-**Datos:** cuentas QA dedicadas; la empresa QA creada en la prueba se eliminó. Vínculos reales revisados sin cambios. Sin migraciones.
+**Repositorio:** anclora-energyscan · **Rama:** development · Sin cambios de datos ni migraciones.
 
 ## 1. Qué cambia
-- Administración por `ADMIN_USER_IDS`; proveedor requiere empresa aprobada; sin vinculación por email.
-- El cambio de contraseña invalida sesiones; límites a acciones públicas.
+- El header elige la distribución que cabe (enlaces visibles, preferencias abreviadas, modo compacto o menú).
+- Corregidos desbordamientos en portada, precios, formularios y páginas de administración.
 
 ## 2. Ya comprobado por el agente
 | Comprobación | Resultado |
 | --- | --- |
 | tsc, lint, Jest (595), build | PASS |
-| E2E local de endurecimiento | PASS (10/10) |
-| E2E local de Identity, incluido «no vincular sin pedirlo» | PASS (13/13) |
-| Producción (95a9969): endurecimiento 10/10, Identity 13/13 | PASS |
+| Auditoría local: 7 idiomas, 8 anchos (320–1920), anónimo, usuario y administrador (2352) | PASS, 0 desbordamientos |
+| Capturas a 320, 768, 1024, 1265 y 1920; menú con teclado | PASS |
 
 ## 3. NOT_RUN
-Pagos Stripe y flujo real de Google/GitHub.
+Dispositivos físicos, Safari/Firefox y modales o pasos intermedios del asistente.
 
 ## 4. Para Toni
-Las sesiones abiertas antes del despliegue deben volver a iniciarse. El administrador debe verificar su correo.
+Recargar https://energyscan.anclora.com en el portátil y comprobar el header.

@@ -491,3 +491,26 @@ select option:checked {
 .light .auth-identity:enabled:hover { background: rgba(245, 158, 11, 0.2); }
 .auth-error { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); color: #FCA5A5; }
 .light .auth-error { color: #A32626; }
+
+/* Header layout, chosen by useFitHeader. The media query covers the moment before it runs. */
+.nav-inline, .pref-short { display: none; }
+.nav-menu-button { display: inline-flex; }
+@media (min-width: 1536px) {
+  nav:not([data-links]) .nav-inline { display: flex; }
+  nav:not([data-links]) .nav-menu-button { display: none; }
+}
+nav[data-links='inline'] .nav-inline { display: flex; }
+nav[data-links='inline'] .nav-menu-button { display: none; }
+nav[data-prefs='short'] .pref-long { display: none; }
+nav[data-prefs='short'] .pref-short { display: inline; }
+nav[data-dense='yes'] { gap: 0.5rem; padding-inline: 0.75rem; }
+nav[data-dense='yes'] > div:last-child { gap: 0.375rem; }
+nav[data-dense='yes'] .nav-inline > :is(a, div > button) { padding-inline: 0.5rem; }
+/* Last resorts on tablets: both stay reachable through the avatar and the menu. */
+nav[data-tight='1'] :is(.nav-account-name, .nav-access), nav[data-tight='2'] :is(.nav-account-name, .nav-access, .nav-brand-name) { display: none; }
+
+/* Long words (German headings, option labels) must never widen the page. */
+:where(h1, h2, h3) { overflow-wrap: anywhere; }
+:where(h1, h2, h3):lang(de) { hyphens: auto; }
+:where(p) { overflow-wrap: anywhere; }
+:where(input, select, textarea) { min-width: 0; max-width: 100%; }

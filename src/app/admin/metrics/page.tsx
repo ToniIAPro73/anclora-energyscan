@@ -40,9 +40,9 @@ export default async function AdminMetricsPage() {
     <div className="min-h-screen app-shell">
       <Navbar mode="app" userEmail={session?.user?.email} userName={session?.user?.name} userImage={session?.user?.image} isAdmin />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <h1 className="font-heading text-4xl font-bold">{copy.title}</h1>
-          <nav className="flex gap-2">
+          <nav className="flex flex-wrap gap-2">
             <Link href="/admin/providers" className="rounded-full border border-white/10 px-4 py-2 text-sm font-heading font-semibold text-premium hover:border-[#00DC82]/40">{copy.navProviders}</Link>
             <Link href="/admin/professional" className="rounded-full border border-white/10 px-4 py-2 text-sm font-heading font-semibold text-premium hover:border-[#00DC82]/40">{copy.navProfessional}</Link>
             <Link href="/admin/knowledge" className="rounded-full border border-white/10 px-4 py-2 text-sm font-heading font-semibold text-premium hover:border-[#00DC82]/40">{copy.navKnowledge}</Link>

@@ -46,7 +46,7 @@ export function HeroEnergyScale() {
         className="group relative cursor-pointer"
       >
         {/* PREMIUM CARD CONTAINER */}
-        <div className="hero-energy-card relative w-[340px] sm:w-[400px] p-6 sm:p-8 rounded-[2.5rem] border shadow-2xl overflow-hidden group-hover:border-[#00DC82]/30 transition-all duration-500">
+        <div className="hero-energy-card relative w-full max-w-[340px] sm:max-w-[400px] p-6 sm:p-8 rounded-[2.5rem] border shadow-2xl overflow-hidden group-hover:border-[#00DC82]/30 transition-all duration-500">
           
           {/* DECORATIVE ELEMENTS */}
           <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#00DC82]/10 blur-[80px] rounded-full group-hover:bg-[#00DC82]/20 transition-colors duration-700" />

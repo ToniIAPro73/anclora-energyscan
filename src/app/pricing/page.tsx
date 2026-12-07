@@ -94,7 +94,7 @@ export default function PricingPage() {
           </div>
 
           {/* 4 pricing columns */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {/* 1. Free diagnostic */}
             <PricingCard
               title={t.pricingFreeTitle}

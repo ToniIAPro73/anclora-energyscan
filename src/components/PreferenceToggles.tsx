@@ -239,7 +239,6 @@ export function PreferenceToggles({ compact = false, variant = 'inline' }: { com
         setLanguage={setLanguage}
         setCurrency={setCurrency}
         setMeasurementSystem={setMeasurementSystem}
-        compact={compact}
       />
     </>
   );
@@ -283,7 +282,6 @@ function GlobalPreferencesTrigger({
   setLanguage,
   setCurrency,
   setMeasurementSystem,
-  compact,
 }: {
   language: ActiveAncloraLocale;
   currency: AppCurrency;
@@ -291,7 +289,6 @@ function GlobalPreferencesTrigger({
   setLanguage: (language: ActiveAncloraLocale) => void;
   setCurrency: (currency: AppCurrency) => void;
   setMeasurementSystem: (measurementSystem: MeasurementSystem) => void;
-  compact: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -325,7 +322,8 @@ function GlobalPreferencesTrigger({
         aria-label={copy.trigger}
       >
         <Globe className="h-3.5 w-3.5 text-[#00DC82]" aria-hidden="true" />
-        <span className="truncate">{compact ? `${selected.nativeName} · ${currency} · ${measurementLabels[measurementSystem]}` : summary}</span>
+        <span className="pref-long truncate">{summary}</span>
+        <span className="pref-short uppercase" aria-hidden="true">{language}</span>
         <ChevronDown className={`h-3.5 w-3.5 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (

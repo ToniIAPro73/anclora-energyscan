@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { BarChart3, BookOpen, BriefcaseBusiness, Calculator, ChevronDown, FileText, Home, LayoutDashboard, LogOut, ReceiptText, Settings, UserRound } from 'lucide-react';
+import { BarChart3, BookOpen, BriefcaseBusiness, Calculator, ChevronDown, FileText, Home, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, UserRound } from 'lucide-react';
 import { signOut as clientSignOut, useSession } from 'next-auth/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
+import { useFitHeader } from './useFitHeader';
 import { PreferenceToggles } from './PreferenceToggles';
 import { usePreferences } from './AppPreferencesProvider';
 import { isAdminUser } from '@/lib/auth/roles';
@@ -34,7 +35,7 @@ export default function Navbar({
   const { data: liveSession, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const { dictionary: t } = usePreferences();
+  const { dictionary: t, language } = usePreferences();
   const [productOpen, setProductOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const productRef = useRef<HTMLDivElement>(null);
@@ -63,6 +64,20 @@ export default function Navbar({
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
+
+  const navRef = useFitHeader();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuLabel = ({ es: 'Menú', ca: 'Menú', en: 'Menu', de: 'Menü', fr: 'Menu', it: 'Menu', pt: 'Menu' } as const)[language];
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
+  }, [menuOpen]);
 
   async function handleSignOut() {
     setAccountOpen(false);
@@ -104,9 +119,27 @@ export default function Navbar({
         { href: '/proveedores', label: t.navProviders, Icon: BriefcaseBusiness },
       ];
 
+  const sectionLinks = isAppMode && effectiveIsAdmin
+    ? adminLinks.filter((item) => item.href !== '/admin/analytics')
+    : isAppMode
+    ? [
+        { href: '/dashboard', label: t.navDashboard },
+        { href: '/budget-review', label: t.navBudgetReview },
+        { href: '/pricing', label: t.navPricing },
+      ]
+    : [
+        { href: '/#como-funciona', label: t.navHow },
+        { href: '/#normativa', label: t.navRegulation },
+        { href: '/#mejoras', label: t.navImprovements },
+        { href: '/#precios', label: t.navPricing },
+      ];
+  // The compact menu carries everything the inline bar offers, without repeating destinations.
+  const menuLinks = [...sectionLinks, ...productLinks].filter((item, index, all) => all.findIndex((other) => other.href === item.href) === index);
+  const accessHref = `/auth${pathname ? `?callbackUrl=${encodeURIComponent(pathname)}` : ''}`;
+
   return (
     <header className="fixed top-0 left-0 right-0 z-[8500] glass border-b border-white/5">
-      <nav className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <nav ref={navRef} className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         <Link href={logoHref} className="flex min-w-0 shrink-0 items-center gap-2 font-heading font-bold text-lg text-premium xl:text-xl">
           <Image
             src="/brand/anclora-energyscan.png"
@@ -116,9 +149,9 @@ export default function Navbar({
             className="h-9 w-9 rounded-lg object-cover"
             priority
           />
-          <span className="hidden whitespace-nowrap min-[430px]:inline">Anclora EnergyScan</span>
+          <span className="nav-brand-name hidden whitespace-nowrap min-[430px]:inline">Anclora EnergyScan</span>
         </Link>
-        <div className="premium-nav-pill hidden items-center gap-1 rounded-full p-1 text-sm text-muted xl:flex">
+        <div className="premium-nav-pill nav-inline shrink-0 items-center gap-1 rounded-full p-1 text-sm text-muted">
           <div className="relative" ref={productRef}>
             <button
               type="button"
@@ -146,36 +179,16 @@ export default function Navbar({
               </div>
             )}
           </div>
-          {isAppMode && effectiveIsAdmin ? (
-            <>
-              <Link href="/admin" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminOverview}</Link>
-              <Link href="/admin/professionals" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminProfessionals}</Link>
-              <Link href="/admin/providers" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminProviders}</Link>
-              <Link href="/admin/leads" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminLeads}</Link>
-              <Link href="/admin/kpis" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminKpis}</Link>
-              <Link href="/admin/documentation" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navAdminDocs}</Link>
-            </>
-          ) : isAppMode ? (
-            <>
-              <Link href="/dashboard" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navDashboard}</Link>
-              <Link href="/budget-review" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navBudgetReview}</Link>
-              <Link href="/pricing" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navPricing}</Link>
-            </>
-          ) : (
-            <>
-              <Link href="/#como-funciona" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navHow}</Link>
-              <Link href="/#normativa" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navRegulation}</Link>
-              <Link href="/#mejoras" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navImprovements}</Link>
-              <Link href="/#precios" className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{t.navPricing}</Link>
-            </>
-          )}
+          {sectionLinks.map((item) => (
+            <Link key={item.href} href={item.href} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 font-semibold transition hover:bg-white/5 hover:text-premium">{item.label}</Link>
+          ))}
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="hidden md:block">
+          <div className="hidden shrink-0 md:block">
             <PreferenceToggles compact variant="popover" />
           </div>
           {hasAccount ? (
-            <div className="relative hidden lg:block" ref={desktopAccountRef}>
+            <div className="relative hidden md:block" ref={desktopAccountRef}>
               <button
                 type="button"
                 onClick={() => setAccountOpen((value) => !value)}
@@ -188,7 +201,7 @@ export default function Navbar({
                     ? <Image src={effectiveUserImage} alt="" width={28} height={28} className="h-full w-full object-cover" />
                     : <span className="text-[10px] font-black text-[#00DC82]">{initials}</span>}
                 </span>
-                <span className="flex min-w-0 items-center gap-2">
+                <span className="nav-account-name flex min-w-0 items-center gap-2">
                   <span className="truncate">{effectiveUserName || effectiveUserEmail || t.navAccount}</span>
                   {effectiveIsAdmin && (
                     <span className="shrink-0 rounded-full bg-[#00DC82]/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#00DC82]">
@@ -237,11 +250,36 @@ export default function Navbar({
               )}
             </div>
           ) : (
-            <Link href={`/auth${pathname ? `?callbackUrl=${encodeURIComponent(pathname)}` : ''}`} className="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-heading font-semibold text-premium transition hover:border-[#00DC82]/40 lg:inline-flex">
+            <Link href={accessHref} className="nav-access hidden whitespace-nowrap rounded-full border border-white/10 px-4 py-2 text-sm font-heading font-semibold text-premium transition hover:border-[#00DC82]/40 md:inline-flex">
               {t.access}
             </Link>
           )}
-          <Link href={effectiveIsAdmin ? '/admin/requests' : '/wizard'} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#00DC82] px-4 py-2.5 text-sm font-heading font-semibold text-[#0A0A0A] transition hover:brightness-110 sm:px-5">
+          <div ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((value) => !value)}
+              className="nav-menu-button h-10 w-10 items-center justify-center rounded-full border border-white/10 text-premium"
+              aria-expanded={menuOpen}
+              aria-label={menuLabel}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+            {menuOpen && (
+              <div className="surface absolute right-3 top-[4.25rem] z-[8600] max-h-[calc(100dvh-5rem)] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl border p-2 shadow-2xl shadow-black/40">
+                {menuLinks.map((item) => (
+                  <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-2xl px-3 text-sm font-heading font-semibold text-premium transition hover:bg-white/5">
+                    {item.label}
+                  </Link>
+                ))}
+                {!hasAccount && (
+                  <Link href={accessHref} onClick={() => setMenuOpen(false)} className="mt-1 flex min-h-11 items-center justify-center rounded-2xl border border-white/10 px-3 text-sm font-heading font-bold text-premium">
+                    {t.access}
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+          <Link href={effectiveIsAdmin ? '/admin/requests' : '/wizard'} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#00DC82] px-3 py-2.5 text-xs min-[360px]:text-sm font-heading font-semibold text-[#0A0A0A] transition hover:brightness-110 sm:px-5">
             {effectiveIsAdmin ? t.navAdminRequests : isAppMode ? t.navNewAssessment : t.start}
           </Link>
         </div>
