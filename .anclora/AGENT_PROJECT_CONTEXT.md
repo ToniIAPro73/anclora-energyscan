@@ -54,9 +54,9 @@ Fuente canónica: sección «Anclora Single Flow v1» de `PRODUCTION_RUNTIME.md`
 1. Trabaja directamente en `development`, sin ramas temporales (salvo orden expresa de Toni). Push solo a `origin/development`, nunca con force.
 2. Verifica antes de entregar: gates (`QA_MODE`) y comprobación funcional y visual con la cuenta de QA (credenciales de `.env.qa.local`, cargadas sin imprimirlas). Los datos de la aplicación son ficticios.
 3. Sobrescribe `docs/VALIDATION_CHECKLIST.md` (plantilla: `../anclora-mods/anclora-workflow/templates/validation-checklist.md`) en el mismo commit.
-4. Detente tras el push. No declares la fase aceptada: la acepta Toni.
-5. El commit y el push a `origin/development` los decide la instrucción del propietario (D-2026-0064). `PROMOTE=FULL` escrito por Toni autoriza un único workflow asíncrono que actualiza `staging → production → main` en orden; no esperes su finalización ni verifiques los branches entre saltos. Toni revisa los entornos resultantes.
-6. Controles automáticos: `../anclora-mods/README.md`. Si un control bloquea algo legítimo, no lo evites: explícalo.
+4. No declares la fase aceptada: la acepta Toni. Una fase pendiente de su aceptación no se promociona.
+5. Entrega continua (D-2026-0066): el trabajo terminado y validado se publica, promociona (`development → staging → production → main`), despliega, comprueba y sincroniza sin pedir confirmación, salvo restricción expresa del propietario.
+6. Guardias automáticas: `../anclora-mods/README.md`.
 
 Esta sección prevalece sobre cualquier cláusula de `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` o `docs/` que ordene ramas por agente o prohíba trabajar en `development`.
 

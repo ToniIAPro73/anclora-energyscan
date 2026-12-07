@@ -34,7 +34,7 @@ Todo desarrollo en este repo sigue la metodología SDD vigente del ecosistema An
 
 - Rama de trabajo: **`development`** (trabajo directo, sin ramas temporales salvo orden expresa de Toni)
 - Push solo a `origin/development`; nunca con force
-- El commit y el push los decide la instrucción del propietario. Solo `PROMOTE=FULL` autoriza un workflow asíncrono para `development → staging → production → main`; no esperes ni verifiques cada salto.
+- Entrega continua (D-2026-0066): el trabajo terminado y validado se publica, promociona (`development → staging → production → main`), despliega, comprueba y sincroniza sin pedir confirmación, salvo restricción expresa del propietario.
 - Nunca commitear directamente en `main`, `staging` ni `production`
 
 ### Principios de desarrollo (Specboot)
