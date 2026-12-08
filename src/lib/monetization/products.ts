@@ -14,7 +14,6 @@ export const PRODUCTS = {
   budget_review: {
     launchPrice: parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR || '19.90'),
     standardPrice: parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_STANDARD_PRICE_EUR || '19.90'),
-    stripePrice: process.env.STRIPE_PRICE_BUDGET_REVIEW || null,
   },
   residential_bundle: {
     launchPrice: parseFloat(process.env.NEXT_PUBLIC_RESIDENTIAL_BUNDLE_LAUNCH_PRICE_EUR || '19.90'),

@@ -89,7 +89,7 @@ En el entorno desplegado, deben estar configuradas claves **test**, no live.
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PRICE_PREMIUM=price_...        # Price test, opcional si hay price_data dinámico
-STRIPE_PRICE_BUDGET_REVIEW=price_...  # Price test, opcional si hay price_data dinámico
+# Budget Review no usa Price de Stripe: el importe sale de NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR (19.90)
 STRIPE_PRICE_PROVIDER_LEAD_PACK=price_... # Price test, opcional si hay price_data dinámico
 ```
 

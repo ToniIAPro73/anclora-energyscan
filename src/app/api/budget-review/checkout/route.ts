@@ -21,8 +21,8 @@ export async function POST(req: Request) {
   if (!review) return NextResponse.json({ error: 'budget_review_not_found' }, { status: 404 });
   if (review.paidAt) return NextResponse.json({ url: `${getAppUrl(req)}/budget-review?review=${review.id}` });
 
-  const price = process.env.STRIPE_PRICE_BUDGET_REVIEW;
-  const lineItem = price ? { price, quantity: 1 } : {
+  // The charge comes from the same source as the price on screen. A price stored in Stripe could drift from it.
+  const lineItem = {
     quantity: 1,
     price_data: {
       currency: 'eur',

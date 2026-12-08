@@ -28,7 +28,8 @@ describe('POST /api/budget-review/checkout', () => {
     process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
     // Budget Review costs 19.90 EUR
     process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR = '19.90';
-    delete process.env.STRIPE_PRICE_BUDGET_REVIEW;
+    // A leftover stored price must not override what the site shows.
+    process.env.STRIPE_PRICE_BUDGET_REVIEW = 'price_outdated';
   });
 
   it('creates budget review checkout with unambiguous metadata', async () => {
@@ -46,6 +47,7 @@ describe('POST /api/budget-review/checkout', () => {
 
     expect(response.status).toBe(200);
     expect(mockCreateSession).toHaveBeenCalledWith(expect.objectContaining({
+      line_items: [expect.objectContaining({ price_data: expect.objectContaining({ unit_amount: 1990 }) })],
       metadata: expect.objectContaining({
         // 19.90 EUR = 1990 cents
         amountCents: '1990',
