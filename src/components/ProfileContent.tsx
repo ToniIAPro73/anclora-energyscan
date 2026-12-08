@@ -18,7 +18,7 @@ type ProfileHeroProps = {
 export function ProfileHero({ name, email, image, initials, location, memberSinceISO }: ProfileHeroProps) {
   const { dictionary: t, language } = usePreferences();
   const locale = language === 'en' ? 'en-GB' : language === 'de' ? 'de-DE' : 'es-ES';
-  const memberSince = new Date(memberSinceISO).toLocaleDateString(locale);
+  const memberSince = new Date(memberSinceISO).toLocaleDateString(locale, { timeZone: 'UTC' });
 
   return (
     <section className="mt-6 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl shadow-black/20 sm:p-8">

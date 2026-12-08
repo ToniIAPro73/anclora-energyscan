@@ -1,22 +1,22 @@
-# Checklist de validación — Botón de tema y modo claro (2026-12-08)
+# Checklist de validación — Precio de Budget Review y errores de hidratación (2026-12-08)
 
 > Se sobrescribe en cada entrega; el historial queda en Git.
 
 **Repositorio:** anclora-energyscan · **Rama:** development · Sin cambios de datos ni migraciones.
 
 ## 1. Qué cambia
-- Un solo botón de tema en cabecera, móvil, Ajustes y acceso.
-- Botón principal de las pantallas de acceso en verde profundo en modo claro.
+- Budget Review a 19,90 € en todas las pantallas, con un único origen del precio.
+- Ajustes, precios y perfil se pintan igual en servidor y navegador.
 
 ## 2. Ya comprobado por el agente
 | Comprobación | Resultado |
 | --- | --- |
-| tsc, lint, Jest (595), build | PASS |
-| Botón único en portada, panel, Ajustes y móvil | PASS |
-| Auditoría de maquetación (1736) y de acceso (72) | PASS |
+| tsc, lint, Jest (596), build | PASS |
+| Hidratación: 168 páginas (anónimo, usuario, admin), servidor UTC y navegador Madrid | PASS |
+| Precios visibles en portada y precios (es, en) | PASS |
 
 ## 3. NOT_RUN
-Dispositivos físicos, Safari y Firefox.
+Pago real con tarjeta.
 
 ## 4. Para Toni
-Cambiar a modo claro en el acceso y comprobar el botón de tema dentro de la aplicación.
+Comprobar que Budget Review muestra 19,90 € y que Ajustes carga sin parpadeos.

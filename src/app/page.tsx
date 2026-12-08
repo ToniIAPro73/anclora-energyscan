@@ -6,12 +6,15 @@ import { ArrowRight, Home, Gauge, Zap, FileText, Calculator, Package } from 'luc
 import Link from 'next/link';
 import { usePreferences } from '@/components/AppPreferencesProvider';
 import { getLegalDisclaimer } from '@/lib/i18n';
+import { formatPrice, PRODUCTS } from '@/lib/monetization/products';
 import { HeroEnergyScale } from '@/components/HeroEnergyScale';
 import { ScrollArrows } from '@/components/ScrollArrows';
 import { SocialRail, SocialRailMobile } from '@/components/SocialRail';
 
 export default function LandingPage() {
   const { dictionary: t, language, selectedLanguage, currency, measurementSystem } = usePreferences();
+  const premiumPrice = formatPrice(PRODUCTS.premium_pdf.launchPrice, language);
+  const budgetReviewPrice = formatPrice(PRODUCTS.budget_review.launchPrice, language);
   const timeline = {
     es: [
       { year: 'Hoy', title: 'R.D. 390/2021', desc: 'CEE obligatorio para venta/alquiler.', status: 'Vigente', color: 'bg-[#00DC82]' },
@@ -96,7 +99,7 @@ export default function LandingPage() {
                         <p className="text-xs font-heading font-bold text-premium leading-tight">
                           {t.heroPdfReportLabel}
                         </p>
-                        <p className="text-[11px] text-[#00DC82] font-semibold">9,90 €</p>
+                        <p className="text-[11px] text-[#00DC82] font-semibold">{premiumPrice}</p>
                       </div>
                       <ArrowRight className="ml-auto h-3.5 w-3.5 text-[#00DC82]/50 group-hover:text-[#00DC82] transition shrink-0 mt-1" />
                     </Link>
@@ -108,7 +111,7 @@ export default function LandingPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-heading font-bold text-premium leading-tight">Budget Review</p>
-                        <p className="text-[11px] text-[#FFB020] font-semibold">14,90 €</p>
+                        <p className="text-[11px] text-[#FFB020] font-semibold">{budgetReviewPrice}</p>
                       </div>
                       <ArrowRight className="ml-auto h-3.5 w-3.5 text-[#FFB020]/50 group-hover:text-[#FFB020] transition shrink-0 mt-1" />
                     </Link>
@@ -371,7 +374,7 @@ export default function LandingPage() {
                 <p className="text-xs text-[#00DC82] font-heading font-semibold uppercase tracking-wider mb-3">
                   {t.pricingPdfReportLabel}
                 </p>
-                <p className="font-heading font-bold text-3xl text-[#00DC82] mb-1">9,90 €</p>
+                <p className="font-heading font-bold text-3xl text-[#00DC82] mb-1">{premiumPrice}</p>
                 <p className="text-xs text-muted mb-4 flex-1">
                   {t.pricingPdfReportCopy}
                 </p>
@@ -381,7 +384,7 @@ export default function LandingPage() {
               </div>
               <div className="surface-2 border border-[#FFB020]/20 rounded-2xl p-5 flex flex-col">
                 <p className="text-xs text-[#FFB020] font-heading font-semibold uppercase tracking-wider mb-3">Budget Review</p>
-                <p className="font-heading font-bold text-3xl text-[#FFB020] mb-1">19,90 €</p>
+                <p className="font-heading font-bold text-3xl text-[#FFB020] mb-1">{budgetReviewPrice}</p>
                 <p className="text-xs text-muted mb-4 flex-1">
                   {t.pricingBudgetReviewCopy}
                 </p>

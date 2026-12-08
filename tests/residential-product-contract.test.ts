@@ -7,6 +7,7 @@
 
 import {
   PRODUCTS,
+  formatPrice,
   includesPropertyDiagnosis,
   includesBudgetReview,
   BUDGET_REVIEW_PRICE_CENTS,
@@ -36,13 +37,14 @@ describe('PRODUCTS catalogue', () => {
     expect(PRODUCTS.residential_bundle.standardPrice).toBeGreaterThanOrEqual(PRODUCTS.residential_bundle.launchPrice);
   });
 
-  it('residential_bundle is marked comingSoon when STRIPE_PRICE_RESIDENTIAL_BUNDLE is not set', () => {
-    const original = process.env.STRIPE_PRICE_RESIDENTIAL_BUNDLE;
-    delete process.env.STRIPE_PRICE_RESIDENTIAL_BUNDLE;
-    // Re-evaluate the comingSoon flag (it reads process.env at module load time;
-    // we test the contract via the helper function instead)
-    expect(typeof PRODUCTS.residential_bundle.comingSoon).toBe('boolean');
-    if (original !== undefined) process.env.STRIPE_PRICE_RESIDENTIAL_BUNDLE = original;
+  it('keeps the bundle as coming soon while it has no checkout', () => {
+    expect(PRODUCTS.residential_bundle.comingSoon).toBe(true);
+  });
+
+  it('charges 19.90 EUR for Budget Review', () => {
+    expect(PRODUCTS.budget_review.launchPrice).toBe(19.9);
+    expect(formatPrice(PRODUCTS.budget_review.launchPrice, 'es')).toBe('19,90 €');
+    expect(formatPrice(PRODUCTS.budget_review.launchPrice, 'en')).toBe('€19.90');
   });
 });
 

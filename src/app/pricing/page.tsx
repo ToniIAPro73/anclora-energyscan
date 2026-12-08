@@ -7,12 +7,7 @@ import { useSession } from 'next-auth/react';
 import { PricingCard } from '@/components/PricingCard';
 import { usePreferences } from '@/components/AppPreferencesProvider';
 import { getLegalDisclaimer } from '@/lib/i18n';
-import { PRODUCTS } from '@/lib/monetization/products';
-
-function formatPrice(eur: number, language: string): string {
-  const formatted = eur.toFixed(2).replace('.', language === 'de' ? ',' : language === 'en' ? '.' : ',');
-  return language === 'en' ? `€${formatted}` : `${formatted} €`;
-}
+import { formatPrice, PRODUCTS } from '@/lib/monetization/products';
 
 export default function PricingPage() {
   const { dictionary: t, language } = usePreferences();
@@ -30,6 +25,11 @@ export default function PricingPage() {
   const labelStd = language === 'en' ? 'standard' : language === 'de' ? 'Standard' : 'estándar';
   const labelComingSoon = language === 'en' ? 'Coming soon' : language === 'de' ? 'Demnächst' : 'Próximamente';
   const labelNotIncluded = language === 'en' ? 'Not included' : language === 'de' ? 'Nicht enthalten' : 'No incluye';
+
+  // "Launch price" is only announced while it is actually lower than the standard one.
+  const labelOneOff = language === 'en' ? 'One-off payment' : language === 'de' ? 'Einmalzahlung' : 'Pago único';
+  const offer = (product: { launchPrice: number; standardPrice: number }, standard: string) =>
+    product.standardPrice > product.launchPrice ? `${labelLaunch} · ${standard} ${labelStd}` : labelOneOff;
 
   const budgetReviewFeatures = language === 'en'
     ? [
@@ -109,7 +109,7 @@ export default function PricingPage() {
             <PricingCard
               title={t.pricingPremiumTitle}
               price={premiumLaunchPrice}
-              subtitle={`${labelLaunch} · ${premiumStdPrice} ${labelStd}`}
+              subtitle={offer(PRODUCTS.premium_pdf, premiumStdPrice)}
               features={[...t.pricingPremiumFeatures]}
               cta={t.pricingPremiumCta}
               href="/wizard"
@@ -124,7 +124,7 @@ export default function PricingPage() {
                   : 'Budget Review Premium'
               }
               price={budgetReviewLaunchPrice}
-              subtitle={`${labelLaunch} · ${budgetReviewStdPrice} ${labelStd}`}
+              subtitle={offer(PRODUCTS.budget_review, budgetReviewStdPrice)}
               features={budgetReviewFeatures}
               cta={budgetReviewCtaText}
               href="/budget-review"

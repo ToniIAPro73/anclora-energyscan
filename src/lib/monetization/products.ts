@@ -12,7 +12,7 @@ export const PRODUCTS = {
     stripePrice: process.env.STRIPE_PRICE_PREMIUM || null,
   },
   budget_review: {
-    launchPrice: parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR || '14.90'),
+    launchPrice: parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR || '19.90'),
     standardPrice: parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_STANDARD_PRICE_EUR || '19.90'),
     stripePrice: process.env.STRIPE_PRICE_BUDGET_REVIEW || null,
   },
@@ -20,15 +20,22 @@ export const PRODUCTS = {
     launchPrice: parseFloat(process.env.NEXT_PUBLIC_RESIDENTIAL_BUNDLE_LAUNCH_PRICE_EUR || '19.90'),
     standardPrice: parseFloat(process.env.NEXT_PUBLIC_RESIDENTIAL_BUNDLE_PRICE_EUR || '29.90'),
     stripePrice: process.env.STRIPE_PRICE_RESIDENTIAL_BUNDLE || null,
-    comingSoon: !process.env.STRIPE_PRICE_RESIDENTIAL_BUNDLE,
+    // No checkout exists for the bundle yet. A constant also renders the same on server and browser, where
+    // server-only variables are not available.
+    comingSoon: true,
   },
 } as const;
+
+export function formatPrice(eur: number, language: string): string {
+  const formatted = eur.toFixed(2);
+  return language === 'en' ? `€${formatted}` : `${formatted.replace('.', ',')} €`;
+}
 
 // ─── Legacy exports (kept for backwards compatibility) ────────────────────────
 
 /** @deprecated Use PRODUCTS.budget_review.standardPrice instead */
 export const BUDGET_REVIEW_PRICE_CENTS = Math.round(
-  parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR || '14.90') * 100,
+  parseFloat(process.env.NEXT_PUBLIC_BUDGET_REVIEW_PRICE_EUR || '19.90') * 100,
 );
 
 export const PROVIDER_LEAD_PACK_PRICE_CENTS = Math.round(

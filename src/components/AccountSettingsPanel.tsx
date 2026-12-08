@@ -2,7 +2,7 @@
 
 import { Bell, Database, Globe2, Lock, MonitorCog, Shield, ShieldCheck } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PreferenceToggles } from './PreferenceToggles';
 import { usePreferences } from './AppPreferencesProvider';
 import { IdentityLinkCard, type IdentityLinkProps } from './IdentityLinkCard';
@@ -12,7 +12,9 @@ type Tab = 'general' | 'notifications' | 'privacy' | 'data';
 export function AccountSettingsPanel({ identity }: { identity?: IdentityLinkProps | null }) {
   const { language, currency, measurementSystem, theme, dictionary: t } = usePreferences();
   const [tab, setTab] = useState<Tab>('general');
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+  // The browser's zone is only known after mounting; rendering it directly would differ from the server.
+  const [timezone, setTimezone] = useState('Europe/Madrid');
+  useEffect(() => setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid'), []);
 
   const sideItems: { key: Tab; label: string; Icon: React.ElementType }[] = [
     { key: 'general', label: t.settingsSideGeneral, Icon: Globe2 },
