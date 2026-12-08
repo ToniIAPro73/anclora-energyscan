@@ -31,52 +31,56 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
   const passwordType = showPassword ? 'text' : 'password';
 
   return (
-    <div className="px-4 pb-6 sm:px-8 sm:pb-8">
+    <div className="px-6 pb-6">
       {authErrorCode !== undefined && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} />}
       <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
 
         {mode === 'signup' && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />}
 
-        {mode === 'signup' && (
-          <Field id="name" label={t.authFieldName}>
-            <input id="name" name="name" type="text" autoComplete="name" required placeholder={t.authNamePlaceholder} className="auth-input" />
-          </Field>
-        )}
+        <div className={mode === 'signup' ? 'grid gap-2.5 sm:grid-cols-2' : undefined}>
+          {mode === 'signup' && (
+            <Field id="name" label={t.authFieldName}>
+              <input id="name" name="name" type="text" autoComplete="name" required placeholder={t.authNamePlaceholder} className="auth-input" />
+            </Field>
+          )}
 
-        <Field id="email" label={t.authFieldEmail}>
-          <input id="email" name="email" type="email" autoComplete="email" required placeholder={t.authEmailPlaceholder} className="auth-input" />
-        </Field>
+          <Field id="email" label={t.authFieldEmail}>
+            <input id="email" name="email" type="email" autoComplete="email" required placeholder={t.authEmailPlaceholder} className="auth-input" />
+          </Field>
+        </div>
 
         {mode !== 'forgot' && (
-          <Field id="password" label={t.authFieldPassword}>
-            <div className="relative">
-              <input
-                id="password"
-                name="password"
-                type={passwordType}
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                required
-                minLength={8}
-                placeholder="••••••••"
-                className="auth-input pr-11"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? t.hidePassword : t.showPassword}
-                className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-muted transition-colors hover:text-premium"
-              >
-                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-              </button>
-            </div>
-          </Field>
-        )}
+          <div className={mode === 'signup' ? 'grid gap-2.5 sm:grid-cols-2' : 'space-y-2.5'}>
+            <Field id="password" label={t.authFieldPassword}>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={passwordType}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  required
+                  minLength={8}
+                  placeholder="••••••••"
+                  className="auth-input pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? t.hidePassword : t.showPassword}
+                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-muted transition-colors hover:text-premium"
+                >
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </div>
+            </Field>
 
-        {mode === 'signup' && (
-          <Field id="confirmPassword" label={t.authConfirmPassword}>
-            <input id="confirmPassword" name="confirmPassword" type={passwordType} autoComplete="new-password" required minLength={8} placeholder="••••••••" className="auth-input" />
-          </Field>
+          {mode === 'signup' && (
+            <Field id="confirmPassword" label={t.authConfirmPassword}>
+              <input id="confirmPassword" name="confirmPassword" type={passwordType} autoComplete="new-password" required minLength={8} placeholder="••••••••" className="auth-input" />
+            </Field>
+          )}
+          </div>
         )}
 
         {state.error && <AuthErrorAlert message={t[state.error]} />}
@@ -114,7 +118,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
 
       {mode !== 'forgot' && (
         <div className="mt-2.5">
-          <div className="mb-2 flex items-center gap-3" aria-hidden="true">
+          <div className="mb-1.5 flex items-center gap-3" aria-hidden="true">
             <div className="auth-rule h-px flex-1" />
             <span className="text-[10px] font-medium uppercase tracking-widest text-muted">{t.socialAccess}</span>
             <div className="auth-rule h-px flex-1" />
@@ -132,7 +136,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
         </div>
       )}
 
-      <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
+      <p className="mt-2 text-center text-[11px] leading-relaxed text-muted">
         {t.acceptTermsPrefix}{' '}
         <Link href="/terms" className="auth-link underline underline-offset-2">{t.terms}</Link>{' '}
         {t.andPrivacy}{' '}
@@ -145,7 +149,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-xs font-semibold text-muted">{label}</label>
+      <label htmlFor={id} className="block text-xs font-semibold text-muted">{label}</label>
       {children}
     </div>
   );
@@ -164,7 +168,7 @@ function IdentityButton() {
   const { pending } = useFormStatus();
   const { dictionary: t } = usePreferences();
   return (
-    <button disabled={pending} aria-busy={pending} className="auth-identity flex min-h-10 w-full items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70">
+    <button disabled={pending} aria-busy={pending} className="auth-identity flex min-h-9 w-full items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70">
       <ShieldCheck size={14} aria-hidden="true" />
       {pending ? t.identityConnecting : t.identityContinue}
     </button>
@@ -179,7 +183,7 @@ function SocialButton({ provider, label, icon, enabled }: { provider: string; la
       <button
         disabled={!enabled}
         title={enabled ? undefined : t.socialComingSoon}
-        className="auth-social flex min-h-10 w-full items-center justify-center gap-2 rounded-2xl border text-xs font-bold text-premium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        className="auth-social flex min-h-9 w-full items-center justify-center gap-2 rounded-2xl border text-xs font-bold text-premium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         {icon}
         {label}

@@ -18,33 +18,31 @@ export default function AuthPage({ searchParams }: AuthPageProps) {
   const authErrorCode = Array.isArray(searchParams?.error) ? searchParams.error[0] : searchParams?.error;
 
   return (
-    <main className="auth-screen relative flex min-h-screen flex-col items-center justify-center gap-4 overflow-x-hidden p-4">
-      <div className="relative z-20 flex w-full max-w-[460px] justify-end lg:absolute lg:right-6 lg:top-4 lg:w-auto">
-        <PreferenceToggles compact variant="popover" />
+    <main className="auth-screen relative flex min-h-[100dvh] flex-col items-center justify-center gap-3 overflow-x-hidden p-4">
+      <div className="relative z-20 flex w-full max-w-[460px] justify-end min-[1024px]:absolute min-[1024px]:right-3 min-[1024px]:top-3 min-[1024px]:w-auto min-[1280px]:right-6 min-[1280px]:top-4">
+        <PreferenceToggles variant="auth" />
       </div>
       <div className="relative w-full max-w-[460px]">
-        <div className="auth-card min-h-[560px] rounded-3xl border backdrop-blur-xl">
-          <div className="flex flex-col items-center px-8 pb-5 pt-8">
+        <div className="auth-card flex min-h-[560px] flex-col justify-center rounded-3xl border backdrop-blur-xl">
+          <div className="auth-header flex flex-col items-center px-6 pb-3 pt-5">
             <div className="mb-2 h-[50px] w-[50px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.30)]">
               <Image src="/brand/anclora-energyscan.png" alt="" width={50} height={50} className="object-contain" priority />
             </div>
-            <div className="mb-2 h-px w-[50px] bg-gradient-to-r from-transparent via-[#00DC82]/70 to-transparent" />
+            <div className="mb-1.5 h-px w-[50px] bg-gradient-to-r from-transparent via-[#00DC82]/70 to-transparent" />
             <h1 className="font-heading text-sm font-bold text-premium">Anclora EnergyScan</h1>
           </div>
           {searchParams?.verified === 'success' && (
-            <p role="status" className="mx-8 mb-3 rounded-2xl border border-[#00DC82]/35 bg-[#00DC82]/10 px-4 py-3 text-center text-xs font-bold text-premium">
+            <p role="status" className="mx-6 mb-3 rounded-2xl border border-[#00DC82]/35 bg-[#00DC82]/10 px-4 py-3 text-center text-xs font-bold text-premium">
               {accountCopy[toPdfLanguage(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value)].confirmed}
             </p>
           )}
-          <div className="px-2 pb-2">
-            <AuthForm
-              googleEnabled={oauth.google.enabled}
-              githubEnabled={oauth.github.enabled}
-              identityEnabled={getIdentityEnv().enabled}
-              initialMode={searchParams?.mode === 'signup' ? 'signup' : 'signin'}
-              authErrorCode={authErrorCode}
-            />
-          </div>
+          <AuthForm
+            googleEnabled={oauth.google.enabled}
+            githubEnabled={oauth.github.enabled}
+            identityEnabled={getIdentityEnv().enabled}
+            initialMode={searchParams?.mode === 'signup' ? 'signup' : 'signin'}
+            authErrorCode={authErrorCode}
+          />
         </div>
       </div>
     </main>

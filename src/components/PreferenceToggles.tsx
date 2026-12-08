@@ -218,7 +218,7 @@ const measurementLabels: Record<MeasurementSystem, string> = {
   imperial: 'Sqft',
 };
 
-export function PreferenceToggles({ compact = false, variant = 'inline' }: { compact?: boolean; variant?: 'inline' | 'popover' }) {
+export function PreferenceToggles({ compact = false, variant = 'inline' }: { compact?: boolean; variant?: 'inline' | 'popover' | 'auth' }) {
   const {
     theme,
     selectedLanguage: language,
@@ -231,8 +231,11 @@ export function PreferenceToggles({ compact = false, variant = 'inline' }: { com
   } = usePreferences();
   const controls = (
     <>
-      <ThemePreference theme={theme} setTheme={setTheme} />
+      {variant === 'auth'
+        ? <ThemeCycle theme={theme} language={language} setTheme={setTheme} />
+        : <ThemePreference theme={theme} setTheme={setTheme} />}
       <GlobalPreferencesTrigger
+        languageOnly={variant === 'auth'}
         language={language}
         currency={currency}
         measurementSystem={measurementSystem}
@@ -243,12 +246,35 @@ export function PreferenceToggles({ compact = false, variant = 'inline' }: { com
     </>
   );
 
-  if (variant === 'popover') return <div className="flex items-center gap-2">{controls}</div>;
+  if (variant !== 'inline') return <div className="flex items-center gap-2">{controls}</div>;
 
   return (
     <div className={`flex max-w-full ${compact ? 'flex-wrap items-center justify-center gap-1.5' : 'flex-wrap items-center gap-3'}`}>
       {controls}
     </div>
+  );
+}
+
+const themeNames: Record<ActiveAncloraLocale, [string, string, string, string]> = {
+  es: ['Tema', 'oscuro', 'claro', 'sistema'],
+  ca: ['Tema', 'fosc', 'clar', 'sistema'],
+  en: ['Theme', 'dark', 'light', 'system'],
+  de: ['Design', 'dunkel', 'hell', 'System'],
+  fr: ['Thème', 'sombre', 'clair', 'système'],
+  it: ['Tema', 'scuro', 'chiaro', 'sistema'],
+  pt: ['Tema', 'escuro', 'claro', 'sistema'],
+};
+
+// Access screens: a single button showing the current theme; each press moves to the next one.
+function ThemeCycle({ theme, language, setTheme }: { theme: AppTheme; language: ActiveAncloraLocale; setTheme: (theme: AppTheme) => void }) {
+  const next = themeModes[(themeModes.indexOf(theme) + 1) % themeModes.length];
+  const Icon = themeLabels[theme].icon;
+  const [word, ...names] = themeNames[language];
+  const label = `${word}: ${names[themeModes.indexOf(theme)]} → ${names[themeModes.indexOf(next)]}`;
+  return (
+    <button type="button" onClick={() => setTheme(next)} aria-label={label} title={label} className="premium-toggle h-10 w-10 justify-center">
+      <Icon className="h-4 w-4 text-[#00DC82]" />
+    </button>
   );
 }
 
@@ -276,6 +302,7 @@ function ThemePreference({ theme, setTheme }: { theme: AppTheme; setTheme: (them
 }
 
 function GlobalPreferencesTrigger({
+  languageOnly,
   language,
   currency,
   measurementSystem,
@@ -283,6 +310,7 @@ function GlobalPreferencesTrigger({
   setCurrency,
   setMeasurementSystem,
 }: {
+  languageOnly: boolean;
   language: ActiveAncloraLocale;
   currency: AppCurrency;
   measurementSystem: MeasurementSystem;
@@ -322,7 +350,7 @@ function GlobalPreferencesTrigger({
         aria-label={copy.trigger}
       >
         <Globe className="h-3.5 w-3.5 text-[#00DC82]" aria-hidden="true" />
-        <span className="pref-long truncate">{summary}</span>
+        <span className="pref-long truncate">{languageOnly ? selected.nativeName : summary}</span>
         <span className="pref-short uppercase" aria-hidden="true">{language}</span>
         <ChevronDown className={`h-3.5 w-3.5 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>

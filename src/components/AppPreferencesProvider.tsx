@@ -11,7 +11,6 @@ import {
   getPreferencesForLanguage,
   MeasurementSystem,
   normalizeCurrency,
-  normalizeSelectedLocale,
   normalizeMeasurementSystem,
   normalizePreferences,
   normalizeTheme,
@@ -69,7 +68,8 @@ function applyTheme(theme: AppTheme) {
   root.classList.toggle('dark', resolved === 'dark');
 }
 
-function readStoredPreferences(): AppPreferences {
+// `locale` is the full selected language (ca, fr, it, pt included); preferences.language is its dictionary fallback.
+function readStoredPreferences(): { preferences: AppPreferences; locale: ActiveAncloraLocale } {
   const searchParams = new URLSearchParams(window.location.search);
   const language = resolveInitialLocale({
     urlLocale: searchParams.get('lang') || searchParams.get('locale'),
@@ -77,12 +77,13 @@ function readStoredPreferences(): AppPreferences {
     browserLocales: navigator.languages?.length ? navigator.languages : [navigator.language],
   });
   const languagePreset = getPreferencesForLanguage(language);
-  return normalizePreferences({
+  const preferences = normalizePreferences({
     theme: localStorage.getItem(PREFERENCE_COOKIE_NAMES.theme),
     language,
     currency: localStorage.getItem(PREFERENCE_COOKIE_NAMES.currency) || languagePreset.currency,
     measurementSystem: localStorage.getItem(PREFERENCE_COOKIE_NAMES.measurementSystem) || languagePreset.measurementSystem,
   });
+  return { preferences, locale: language };
 }
 
 export function AppPreferencesProvider({ children }: { children: React.ReactNode }) {
@@ -91,12 +92,10 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
   const router = useRouter();
 
   useEffect(() => {
-    const stored = readStoredPreferences();
+    const { preferences: stored, locale } = readStoredPreferences();
     setPreferencesState(stored);
-    // Restore the full selected locale (may be ca/fr/it/pt) from storage
-    const rawLocale = localStorage.getItem(PREFERENCE_COOKIE_NAMES.language);
-    setSelectedLocale(normalizeSelectedLocale(rawLocale));
-    document.documentElement.lang = stored.language;
+    setSelectedLocale(locale);
+    document.documentElement.lang = locale;
     applyTheme(stored.theme);
   }, []);
 
@@ -111,10 +110,8 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
   const value = useMemo<PreferencesContextValue>(() => {
     const persistAll = (next: AppPreferences) => {
       persistPreference('theme', next.theme);
-      persistPreference('language', next.language);
       persistPreference('currency', next.currency);
       persistPreference('measurementSystem', next.measurementSystem);
-      document.documentElement.lang = next.language;
       applyTheme(next.theme);
     };
 
@@ -140,6 +137,7 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
         setSelectedLocale(nextLang);
         localStorage.setItem(PREFERENCE_COOKIE_NAMES.language, nextLang);
         persistCookie(PREFERENCE_COOKIE_NAMES.language, nextLang);
+        document.documentElement.lang = nextLang;
         // Use the dict language (es/en/de) for dictionary and formatters
         const dictLang = toDictLanguage(nextLang);
         const presets = getPreferencesForLanguage(nextLang);
