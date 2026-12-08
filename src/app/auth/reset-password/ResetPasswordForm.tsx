@@ -29,7 +29,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   const { dictionary: t } = usePreferences();
   return (
-    <button disabled={pending} className="h-12 w-full rounded-full bg-[#00DC82] font-heading font-bold text-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50">
+    <button disabled={pending} className="h-12 w-full rounded-full auth-primary font-heading font-bold disabled:cursor-not-allowed disabled:opacity-50">
       {pending ? t.resetSaving : t.resetSubmit}
     </button>
   );

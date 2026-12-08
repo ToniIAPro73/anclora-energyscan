@@ -1,23 +1,22 @@
-# Checklist de validación — Pantalla de acceso (2026-12-08)
+# Checklist de validación — Botón de tema y modo claro (2026-12-08)
 
 > Se sobrescribe en cada entrega; el historial queda en Git.
 
 **Repositorio:** anclora-energyscan · **Rama:** development · Sin cambios de datos ni migraciones.
 
 ## 1. Qué cambia
-- Tarjeta según contrato 1.6.0; registro en dos columnas; botón único de tema e idioma.
-- El idioma mostrado y guardado coinciden; cambiar tema o moneda ya no lo sobrescribe.
+- Un solo botón de tema en cabecera, móvil, Ajustes y acceso.
+- Botón principal de las pantallas de acceso en verde profundo en modo claro.
 
 ## 2. Ya comprobado por el agente
 | Comprobación | Resultado |
 | --- | --- |
 | tsc, lint, Jest (595), build | PASS |
-| Local: 8 tamaños, todos los idiomas, estado de error, solapamientos (72, ambos productos) | PASS |
-| Botón de tema oscuro → claro → sistema y persistencia | PASS |
-| Idioma del navegador y elegido, tras recargar y cambiar tema (8 casos) | PASS |
+| Botón único en portada, panel, Ajustes y móvil | PASS |
+| Auditoría de maquetación (1736) y de acceso (72) | PASS |
 
 ## 3. NOT_RUN
 Dispositivos físicos, Safari y Firefox.
 
 ## 4. Para Toni
-Recargar la pantalla de acceso en el portátil: sin scroll, botón de tema e idioma arriba a la derecha.
+Cambiar a modo claro en el acceso y comprobar el botón de tema dentro de la aplicación.

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 type Props = { searchParams?: { token?: string; sent?: string; failed?: string; invalid?: string } };
 
-const primary = 'min-h-11 w-full rounded-2xl bg-[#00DC82] px-4 font-heading text-sm font-bold text-[#07140f]';
+const primary = 'min-h-11 w-full auth-primary rounded-2xl px-4 font-heading text-sm font-bold';
 const secondary = 'auth-social inline-flex min-h-11 w-full items-center justify-center rounded-2xl border px-4 text-sm font-bold text-premium';
 
 export default async function VerifyEmailPage({ searchParams }: Props) {

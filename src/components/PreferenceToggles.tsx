@@ -231,9 +231,7 @@ export function PreferenceToggles({ compact = false, variant = 'inline' }: { com
   } = usePreferences();
   const controls = (
     <>
-      {variant === 'auth'
-        ? <ThemeCycle theme={theme} language={language} setTheme={setTheme} />
-        : <ThemePreference theme={theme} setTheme={setTheme} />}
+      <ThemeCycle theme={theme} language={language} setTheme={setTheme} />
       <GlobalPreferencesTrigger
         languageOnly={variant === 'auth'}
         language={language}
@@ -265,7 +263,7 @@ const themeNames: Record<ActiveAncloraLocale, [string, string, string, string]> 
   pt: ['Tema', 'escuro', 'claro', 'sistema'],
 };
 
-// Access screens: a single button showing the current theme; each press moves to the next one.
+// A single button showing the current theme; each press moves to the next one.
 function ThemeCycle({ theme, language, setTheme }: { theme: AppTheme; language: ActiveAncloraLocale; setTheme: (theme: AppTheme) => void }) {
   const next = themeModes[(themeModes.indexOf(theme) + 1) % themeModes.length];
   const Icon = themeLabels[theme].icon;
@@ -275,29 +273,6 @@ function ThemeCycle({ theme, language, setTheme }: { theme: AppTheme; language: 
     <button type="button" onClick={() => setTheme(next)} aria-label={label} title={label} className="premium-toggle h-10 w-10 justify-center">
       <Icon className="h-4 w-4 text-[#00DC82]" />
     </button>
-  );
-}
-
-function ThemePreference({ theme, setTheme }: { theme: AppTheme; setTheme: (theme: AppTheme) => void }) {
-  return (
-    <div className="premium-toggle" role="group" aria-label="Theme selector">
-      {themeModes.map((mode) => {
-        const Icon = themeLabels[mode].icon;
-        return (
-          <button
-            key={mode}
-            type="button"
-            onClick={() => setTheme(mode)}
-            className={`premium-toggle-option ${theme === mode ? 'is-active' : ''}`}
-            aria-pressed={theme === mode}
-            title={themeLabels[mode].label}
-          >
-            <Icon className="h-4 w-4" />
-            <span className="sr-only">{themeLabels[mode].label}</span>
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

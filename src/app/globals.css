@@ -520,3 +520,7 @@ nav[data-tight='1'] :is(.nav-account-name, .nav-access), nav[data-tight='2'] :is
   .auth-screen:has([role='alert']) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
   .auth-card:has([role='alert']) .auth-header { padding-top: 0.5rem; padding-bottom: 0.25rem; }
 }
+
+/* Primary action of the access screens: brand green on dark, a deeper green on light so it does not glare. */
+.auth-primary { background: #00DC82; color: #0A0A0A; }
+.light .auth-primary { background: #006B44; color: #FFFFFF; }

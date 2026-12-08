@@ -158,7 +158,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
   return (
-    <button disabled={pending} aria-busy={pending} className="h-10 w-full rounded-2xl bg-[#00DC82] font-heading text-sm font-bold text-[#0A0A0A] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
+    <button disabled={pending} aria-busy={pending} className="h-10 w-full rounded-2xl auth-primary font-heading text-sm font-bold  transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
       {pending ? pendingLabel : label}
     </button>
   );
