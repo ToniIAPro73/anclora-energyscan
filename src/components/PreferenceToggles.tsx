@@ -314,8 +314,26 @@ function GlobalPreferencesTrigger({
     };
   }, []);
 
+  if (languageOnly) {
+    const activeLocales = PREMIUM_LOCALES.filter((locale) => ANCLORA_LOCALE_META[locale].status === 'active');
+    const currentIndex = activeLocales.indexOf(language);
+    const nextLocale = activeLocales[(currentIndex + 1) % activeLocales.length] ?? language;
+    const next = ANCLORA_LOCALE_META[nextLocale];
+    return (
+      <button
+        type="button"
+        onClick={() => setLanguage(nextLocale)}
+        aria-label={`${copy.language}: ${selected.nativeName} → ${next.nativeName}`}
+        title={`${copy.language}: ${selected.nativeName} → ${next.nativeName}`}
+        className="premium-toggle flex h-10 w-10 items-center justify-center"
+      >
+        <Globe className="h-4 w-4 text-[#00DC82]" aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
-    <div className="relative" ref={popoverRef}>
+      <div className="relative" ref={popoverRef}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -325,7 +343,7 @@ function GlobalPreferencesTrigger({
         aria-label={copy.trigger}
       >
         <Globe className="h-3.5 w-3.5 text-[#00DC82]" aria-hidden="true" />
-        <span className="pref-long truncate">{languageOnly ? selected.nativeName : summary}</span>
+        <span className="pref-long truncate">{summary}</span>
         <span className="pref-short uppercase" aria-hidden="true">{language}</span>
         <ChevronDown className={`h-3.5 w-3.5 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>

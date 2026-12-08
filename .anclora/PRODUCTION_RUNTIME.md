@@ -114,6 +114,7 @@ AUTH_ACCESS_PATTERN=DIRECT_ACCESS (D-2026-0067; anclora-vault/00-governance/cont
 AUTH_METHODS=local credentials (direct signup), delivered+qa.energyscan.admin@resend.dev and delivered+qa.energyscan.verify@resend.dev (verification/reset), Anclora Identity OIDC, Google/GitHub when configured
 AUTH_IDENTITY_ENV=ANCLORA_IDENTITY_ENABLED, ANCLORA_IDENTITY_ISSUER_URL, ANCLORA_IDENTITY_CLIENT_ID, ANCLORA_IDENTITY_CLIENT_SECRET
 AUTH_IDENTITY_LINKING=explicit from /settings only; never by e-mail match
+AUTH_LOGIN_SURFACE=single branded "Continue with Anclora Identity" entry when Identity is enabled; local account recovery/linking routes remain available as defined above
 AUTH_EMAIL_PROOF_REQUIRED=admin, provider claim and professional access require a verified address (emailed link, password reset, or Google/Identity email_verified for the same address)
 AUTH_ADMIN_GRANT=ADMIN_USER_IDS (User.id) plus verified address; an e-mail address never grants administration
 AUTH_PROVIDER_GRANT=ProviderAccount plus administrator-approved company status; existing companies are linked by an administrator only

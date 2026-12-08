@@ -32,6 +32,16 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
 
   return (
     <div className="px-6 pb-6">
+      {identityEnabled && mode === 'signin' && !authErrorCode ? (
+        <div className="space-y-4 pt-3">
+          <form action={signInWithProvider}>
+            <input type="hidden" name="provider" value="anclora-identity" />
+            <IdentityButton />
+          </form>
+          <p className="text-center text-xs text-muted">Anclora Identity</p>
+        </div>
+      ) : (
+        <>
       {authErrorCode !== undefined && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} />}
       <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
@@ -142,6 +152,8 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
         {t.andPrivacy}{' '}
         <Link href="/privacy" className="auth-link underline underline-offset-2">{t.privacy}</Link>.
       </p>
+        </>
+      )}
     </div>
   );
 }
@@ -168,8 +180,8 @@ function IdentityButton() {
   const { pending } = useFormStatus();
   const { dictionary: t } = usePreferences();
   return (
-    <button disabled={pending} aria-busy={pending} className="auth-identity flex min-h-9 w-full items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-70">
-      <ShieldCheck size={14} aria-hidden="true" />
+    <button disabled={pending} aria-busy={pending} className="auth-identity flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70">
+      <ShieldCheck size={18} aria-hidden="true" />
       {pending ? t.identityConnecting : t.identityContinue}
     </button>
   );
