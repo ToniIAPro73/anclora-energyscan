@@ -211,6 +211,7 @@ export const dictionaryFR = {
   identityUnlinkBlocked: "C'est votre seule méthode de connexion : créez un mot de passe avant de dissocier.",
   authErrorIdentityEmailNotVerified: "L'e-mail de votre compte Anclora Identity n'est pas vérifié.",
   authErrorIdentityLinkRequired: "Vous êtes déjà connecté. Associez Anclora Identity depuis les Paramètres.",
+  authErrorGoToSettings: "Aller aux Paramètres",
   authConfirmPassword: "Confirmer le mot de passe",
   authPasswordMismatch: "Les mots de passe ne correspondent pas.",
   authInvalidSignup: "Saisissez un e-mail valide et un mot de passe d'au moins 8 caractères.",

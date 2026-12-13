@@ -8,7 +8,7 @@ import { Eye, EyeOff, GitBranch, Mail, ShieldCheck } from 'lucide-react';
 import { requestPasswordReset, signInWithEmail, signInWithProvider, signUpWithEmail } from './actions';
 import { usePreferences } from '@/components/AppPreferencesProvider';
 import { AuthErrorAlert } from './AuthErrorAlert';
-import { getAuthErrorMessageKey } from '@/lib/auth-errors';
+import { getAuthErrorMessageKey, LINK_FROM_SETTINGS_ERRORS } from '@/lib/auth-errors';
 
 type AuthMode = 'signin' | 'signup' | 'forgot';
 
@@ -29,6 +29,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
   const [resetState, resetAction] = useFormState(requestPasswordReset, {});
   const state = mode === 'signin' ? signInState : mode === 'signup' ? signUpState : resetState;
   const passwordType = showPassword ? 'text' : 'password';
+  const linkFromSettings = authErrorCode !== undefined && LINK_FROM_SETTINGS_ERRORS.has(authErrorCode);
 
   return (
     <div className="px-6 pb-6">
@@ -42,12 +43,13 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
         </div>
       ) : (
         <>
-      {authErrorCode !== undefined && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} />}
+      {authErrorCode !== undefined && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} action={linkFromSettings ? { href: '/settings', label: t.authErrorGoToSettings } : undefined} />}
       <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
 
         {mode === 'signup' && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />}
 
+        {mode === 'signin' && linkFromSettings && <input type="hidden" name="next" value="/settings" />}
         <div className={mode === 'signup' ? 'grid gap-2.5 sm:grid-cols-2' : undefined}>
           {mode === 'signup' && (
             <Field id="name" label={t.authFieldName}>

@@ -10,7 +10,7 @@ import { IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID, toIdentityLocale } from '@/
 import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link';
 import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/lib/account-email';
-import type { AuthFormErrorKey } from '@/lib/auth-errors';
+import { safeRelativePath, type AuthFormErrorKey } from '@/lib/auth-errors';
 import { getDefaultDashboardPathForUser } from '@/lib/auth/roles.server';
 import { allowPublicAction } from '@/lib/rate-limit';
 
@@ -45,7 +45,7 @@ export async function signInWithEmail(_: AuthActionState, formData: FormData): P
     await signIn('credentials', {
       email,
       password,
-      redirectTo: await dashboardPathFor(email),
+      redirectTo: safeRelativePath(value(formData, 'next')) ?? await dashboardPathFor(email),
     });
   } catch (error) {
     if ((error as Error & { digest?: string }).digest?.startsWith('NEXT_REDIRECT')) throw error;

@@ -205,6 +205,7 @@ export const dictionaryIT = {
   identityUnlinkBlocked: "È il tuo unico metodo di accesso: crea una password prima di scollegare.",
   authErrorIdentityEmailNotVerified: "L'e-mail del tuo account Anclora Identity non è verificata.",
   authErrorIdentityLinkRequired: "Hai già effettuato l'accesso. Collega Anclora Identity dalle Impostazioni.",
+  authErrorGoToSettings: "Vai alle Impostazioni",
   authConfirmPassword: "Conferma password",
   authPasswordMismatch: "Le password non coincidono.",
   authInvalidSignup: "Inserisci un'e-mail valida e una password di almeno 8 caratteri.",

@@ -44,3 +44,21 @@ describe('Auth error messages', () => {
     expect(markup).toContain(message);
   });
 });
+
+describe('Link-from-Settings guidance', () => {
+  it('renders a direct Settings link only when an action is given', () => {
+    const message = dictionaries.es.authErrorAccountNotLinked;
+    const withLink = renderToStaticMarkup(createElement(AuthErrorAlert, { message, action: { href: '/settings', label: dictionaries.es.authErrorGoToSettings } }));
+    expect(withLink).toContain('href="/settings"');
+    expect(withLink).toContain('Ir a Configuración');
+    expect(renderToStaticMarkup(createElement(AuthErrorAlert, { message }))).not.toContain('href=');
+  });
+
+  it('only accepts same-site relative post-login paths', async () => {
+    const { safeRelativePath, LINK_FROM_SETTINGS_ERRORS } = await import('@/lib/auth-errors');
+    expect(safeRelativePath('/settings')).toBe('/settings');
+    for (const bad of ['//evil.test', 'https://evil.test', '/\\evil', 'settings', '', null, undefined]) expect(safeRelativePath(bad)).toBeNull();
+    expect(LINK_FROM_SETTINGS_ERRORS.has('OAuthAccountNotLinked')).toBe(true);
+    expect(LINK_FROM_SETTINGS_ERRORS.has('CredentialsSignin')).toBe(false);
+  });
+});

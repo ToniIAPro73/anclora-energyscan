@@ -506,6 +506,7 @@ export const dictionaryCA = {
   identityUnlinkBlocked: "És el teu únic mètode d'accés: crea una contrasenya abans de desvincular.",
   authErrorIdentityEmailNotVerified: "El correu del teu compte d'Anclora Identity no està verificat.",
   authErrorIdentityLinkRequired: "Ja tens una sessió oberta. Per vincular Anclora Identity, fes-ho des de Configuració.",
+  authErrorGoToSettings: "Ves a Configuració",
   authConfirmPassword: "Confirma la contrasenya",
   authPasswordMismatch: "Les contrasenyes no coincideixen.",
   authInvalidSignup: "Introdueix un correu vàlid i una contrasenya d'almenys 8 caràcters.",
