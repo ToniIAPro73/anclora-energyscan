@@ -632,3 +632,5 @@ nav[data-tight='1'] :is(.nav-account-name, .nav-access), nav[data-tight='2'] :is
 .auth-card { --status-flag-tone: #f97316; --status-flag-surface: #0b1320; --status-flag-text: #f1f5f9; }
 .light .auth-card { --status-flag-tone: #c2410c; --status-flag-surface: #ffffff; --status-flag-text: #0f172a; }
 .auth-identity { padding-inline: 2.5rem; }
+/* A card that shows a status flag never scales or moves (the hover lift would resize it while the flag is used). */
+.auth-card:has(.ac-status-flag):hover { transform: none !important; }
