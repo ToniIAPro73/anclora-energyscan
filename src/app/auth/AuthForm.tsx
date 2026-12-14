@@ -8,7 +8,8 @@ import { Eye, EyeOff, GitBranch, Mail, ShieldCheck } from 'lucide-react';
 import { requestPasswordReset, signInWithEmail, signInWithProvider, signUpWithEmail } from './actions';
 import { usePreferences } from '@/components/AppPreferencesProvider';
 import { AuthErrorAlert } from './AuthErrorAlert';
-import { getAuthErrorMessageKey, LINK_FROM_SETTINGS_ERRORS } from '@/lib/auth-errors';
+import { getAuthErrorMessageKey, IDENTITY_NOTICE_ERRORS, LINK_FROM_SETTINGS_ERRORS } from '@/lib/auth-errors';
+import { StatusFlag } from '@/components/StatusFlag';
 
 type AuthMode = 'signin' | 'signup' | 'forgot';
 
@@ -30,6 +31,9 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
   const state = mode === 'signin' ? signInState : mode === 'signup' ? signUpState : resetState;
   const passwordType = showPassword ? 'text' : 'password';
   const linkFromSettings = authErrorCode !== undefined && LINK_FROM_SETTINGS_ERRORS.has(authErrorCode);
+  // Incidents of the Identity path are a contextual flag next to its button; the rest keep the alert of the form.
+  const identityIncident = identityEnabled && authErrorCode !== undefined && IDENTITY_NOTICE_ERRORS.has(authErrorCode);
+  const identityNotice = identityIncident ? t[getAuthErrorMessageKey(authErrorCode)] : undefined;
 
   return (
     <div className="px-6 pb-6">
@@ -43,7 +47,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
         </div>
       ) : (
         <>
-      {authErrorCode !== undefined && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} action={linkFromSettings ? { href: '/settings', label: t.authErrorGoToSettings } : undefined} />}
+      {authErrorCode !== undefined && !identityIncident && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} action={linkFromSettings ? { href: '/settings', label: t.authErrorGoToSettings } : undefined} />}
       <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
 
@@ -136,9 +140,12 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
             <div className="auth-rule h-px flex-1" />
           </div>
           {identityEnabled && (
-            <form action={signInWithProvider} className="mb-2">
+            <form action={signInWithProvider} className="mb-1.5">
               <input type="hidden" name="provider" value="anclora-identity" />
-              <IdentityButton />
+              <div className="ac-status-flag-anchor">
+                <IdentityButton />
+                {identityNotice && <StatusFlag testId="identity-flag" title={t.authErrorIdentityNoticeTitle} message={identityNotice} />}
+              </div>
             </form>
           )}
           <div className="grid grid-cols-2 gap-2">
@@ -148,7 +155,7 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
         </div>
       )}
 
-      <p className="mt-2 text-center text-[11px] leading-relaxed text-muted">
+      <p className="mt-1.5 text-center text-[11px] leading-snug text-muted">
         {t.acceptTermsPrefix}{' '}
         <Link href="/terms" className="auth-link underline underline-offset-2">{t.terms}</Link>{' '}
         {t.andPrivacy}{' '}

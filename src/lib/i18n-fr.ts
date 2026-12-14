@@ -212,6 +212,7 @@ export const dictionaryFR = {
   authErrorIdentityEmailNotVerified: "L'e-mail de votre compte Anclora Identity n'est pas vérifié.",
   authErrorIdentityLinkRequired: "Vous êtes déjà connecté. Associez Anclora Identity depuis les Paramètres.",
   authErrorGoToSettings: "Aller aux Paramètres",
+  authErrorIdentityNoticeTitle: "Avis Anclora Identity",
   authConfirmPassword: "Confirmer le mot de passe",
   authPasswordMismatch: "Les mots de passe ne correspondent pas.",
   authInvalidSignup: "Saisissez un e-mail valide et un mot de passe d'au moins 8 caractères.",
