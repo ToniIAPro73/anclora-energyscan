@@ -15,7 +15,7 @@
 - La pantalla principal ofrece el alta abierta y distingue recuperación EnergyScan de recuperación Identity.
 - La pantalla Identity ofrece acceso local por contraseña; el restablecimiento local abre ese formulario con confirmación traducida.
 - La vinculación explícita solicita autenticación Identity reciente. Inicio de sesión normal conserva su comportamiento.
-- No se modificaron cuentas, datos, roles, permisos ni esquema.
+- No se modificaron cuentas existentes, sus datos, roles, permisos ni esquema. Se creó una identidad QA persistente para probar alta, verificación y recuperación.
 
 ## Evidencia
 
