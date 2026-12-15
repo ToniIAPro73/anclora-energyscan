@@ -12,8 +12,7 @@ import { cookies } from 'next/headers';
 import { lightAuth } from '@/auth.config';
 import { getIdentityEnv, getIdentityLogoutUrl, IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID } from '@/lib/identity';
 import { authorizeIdentitySignIn } from '@/lib/identity-access';
-import { attachIdentityForLinkIntent, logIdentityLinkEvent } from '@/lib/identity-link';
-import { readIdentityLinkIntent } from '@/lib/identity-link-intent';
+import { logIdentityLinkEvent } from '@/lib/identity-link';
 import { blockedNewSignInMethod } from '@/lib/auth/email-proof';
 import { resolveEmailConfirmed } from '@/lib/account-email';
 
@@ -108,25 +107,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!linked) return blocked;
       }
       if (account.provider !== IDENTITY_PROVIDER_ID) return true;
-      const linkIntent = readIdentityLinkIntent(cookies().get(IDENTITY_LINK_COOKIE)?.value);
-      const linkIntentUserId = linkIntent?.userId;
-      const authorization = await authorizeIdentitySignIn({
+      return authorizeIdentitySignIn({
         subject: account.providerAccountId,
         email: profile?.email,
         emailVerified: profile?.email_verified,
         currentUserId: session?.user?.id,
-        linkIntentUserId,
+        linkIntentUserId: cookies().get(IDENTITY_LINK_COOKIE)?.value,
       });
-      if (authorization !== true) return authorization;
-
-      // Some production OIDC callbacks arrive without the local Auth.js session JWT. The
-      // signed link intent is the explicit authorization minted from the authenticated action.
-      if (linkIntentUserId && !session?.user?.id) {
-        const linked = await attachIdentityForLinkIntent(account.providerAccountId, linkIntentUserId);
-        if (!linked) return '/auth?error=OAuthAccountNotLinked';
-      }
-      if (linkIntentUserId) cookies().delete({ name: IDENTITY_LINK_COOKIE, path: '/api/auth' });
-      return true;
     },
     async jwt({ token, user, account, profile, trigger }) {
       if (account) token.viaIdentity = account.provider === IDENTITY_PROVIDER_ID;
