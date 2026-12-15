@@ -1,18 +1,24 @@
 import { authorizeIdentitySignIn } from '@/lib/identity-access';
 import { getIdentityLinkState } from '@/lib/identity-link';
 import { getIdentityEnv, getIdentityLogoutUrl, toIdentityLocale } from '@/lib/identity';
+import { attachIdentityForLinkIntent } from '@/lib/identity-link';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({ prisma: { account: { findUnique: jest.fn() }, user: { findFirst: jest.fn(), findUnique: jest.fn() } } }));
+jest.mock('@/lib/prisma', () => ({ prisma: { account: { findUnique: jest.fn(), create: jest.fn() }, analyticsEventLog: { create: jest.fn() }, user: { findFirst: jest.fn(), findUnique: jest.fn() } } }));
 
 const findAccount = prisma.account.findUnique as jest.Mock;
 const findUser = prisma.user.findFirst as jest.Mock;
 const findLinkStateUser = prisma.user.findUnique as jest.Mock;
+const createAccount = prisma.account.create as jest.Mock;
+const createEvent = prisma.analyticsEventLog.create as jest.Mock;
 const base = { subject: 'sub-1', email: 'person@example.com', emailVerified: true };
 
 beforeEach(() => {
   findAccount.mockReset().mockResolvedValue(null);
   findUser.mockReset().mockResolvedValue(null);
+  findLinkStateUser.mockReset().mockResolvedValue(null);
+  createAccount.mockReset().mockResolvedValue({});
+  createEvent.mockReset().mockResolvedValue(null);
 });
 
 describe('Anclora Identity sign-in policy', () => {
@@ -40,6 +46,26 @@ describe('Anclora Identity sign-in policy', () => {
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a' })).resolves.toBe('/auth?error=IdentityLinkRequired');
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a', linkIntentUserId: 'b' })).resolves.toBe('/auth?error=IdentityLinkRequired');
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a', linkIntentUserId: 'a' })).resolves.toBe(true);
+  });
+
+  it('accepts a verified explicit link intent when the OIDC callback has no local session', async () => {
+    findLinkStateUser.mockResolvedValue({ id: 'target-user' });
+    await expect(authorizeIdentitySignIn({ ...base, linkIntentUserId: 'target-user' })).resolves.toBe(true);
+  });
+
+  it('persists an explicit callback link for the intended local account', async () => {
+    findLinkStateUser.mockResolvedValue({ id: 'target-user' });
+    await expect(attachIdentityForLinkIntent('identity-subject', 'target-user')).resolves.toBe(true);
+    expect(createAccount).toHaveBeenCalledWith({
+      data: { userId: 'target-user', provider: 'anclora-identity', providerAccountId: 'identity-subject', type: 'oidc' },
+    });
+  });
+
+  it('never moves an Identity subject already linked to a different local account', async () => {
+    findLinkStateUser.mockResolvedValue({ id: 'target-user' });
+    findAccount.mockResolvedValue({ userId: 'other-user' });
+    await expect(attachIdentityForLinkIntent('identity-subject', 'target-user')).resolves.toBe(false);
+    expect(createAccount).not.toHaveBeenCalled();
   });
 });
 

@@ -23,11 +23,20 @@ export async function authorizeIdentitySignIn(input: IdentitySignIn): Promise<tr
     where: { provider_providerAccountId: { provider: IDENTITY_PROVIDER_ID, providerAccountId: input.subject } },
     select: { userId: true },
   });
-  // Auth.js itself refuses a subject that belongs to someone other than the signed-in user.
-  if (linked) return true;
+  // A normal Identity login can use an existing link. A link intent may never move that subject
+  // from another EnergyScan account.
+  if (linked) return !input.linkIntentUserId || linked.userId === input.linkIntentUserId ? true : '/auth?error=OAuthAccountNotLinked';
 
   if (input.currentUserId) {
     return input.linkIntentUserId === input.currentUserId ? true : '/auth?error=IdentityLinkRequired';
+  }
+
+  // This ID is supplied only after validating the signed, short-lived token issued by the
+  // authenticated Settings action. It preserves explicit linking when the OIDC callback loses
+  // the local Auth.js session cookie.
+  if (input.linkIntentUserId) {
+    const target = await prisma.user.findUnique({ where: { id: input.linkIntentUserId }, select: { id: true } });
+    if (target) return true;
   }
 
   // Case-insensitive on purpose: older OAuth accounts may have stored mixed-case addresses.

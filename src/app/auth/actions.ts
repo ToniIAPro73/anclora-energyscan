@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { hashPassword, hashToken } from '@/lib/password';
 import { auth, signIn, signOut as authSignOut } from '@/auth';
 import { getIdentityAuthorizationParams, IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID } from '@/lib/identity';
+import { createIdentityLinkIntent } from '@/lib/identity-link-intent';
 import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link';
 import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/lib/account-email';
@@ -154,7 +155,7 @@ export async function signInWithProvider(formData: FormData) {
 export async function linkIdentity() {
   const session = await auth();
   if (!session?.user?.id) redirect('/auth?callbackUrl=/settings');
-  cookies().set(IDENTITY_LINK_COOKIE, session.user.id, {
+  cookies().set(IDENTITY_LINK_COOKIE, createIdentityLinkIntent(session.user.id), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
