@@ -44,7 +44,12 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
             <IdentityButton />
           </form>
           <p className="text-center text-xs text-muted">
-            <a className="auth-link font-semibold underline underline-offset-2" href="https://anclora-identity.anclora.com/password/recover?client_id=anclora-energyscan">{t.forgotPassword}</a>
+            {t.noAccountMsg}{' '}
+            <Link className="auth-link font-semibold underline underline-offset-2" href="/signup">{t.signUp}</Link>
+          </p>
+          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-center text-xs text-muted">
+            <a className="auth-link font-semibold underline underline-offset-2" href="https://anclora-identity.anclora.com/password/recover?client_id=anclora-energyscan">{t.authIdentityPasswordRecovery}</a>
+            <Link className="auth-link font-semibold underline underline-offset-2" href="/auth?mode=forgot">{t.authLocalPasswordRecovery}</Link>
           </p>
         </div>
       ) : (

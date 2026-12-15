@@ -21,3 +21,11 @@ export function getIdentityLogoutUrl() {
 export function toIdentityLocale(appLocale: string | undefined) {
   return appLocale === 'es' || appLocale === 'ca' || !appLocale ? 'es' : 'en';
 }
+
+/** Additional OIDC parameters for normal sign-in and explicit Identity linking. */
+export function getIdentityAuthorizationParams(appLocale: string | undefined, requireLogin = false) {
+  return {
+    ui_locales: toIdentityLocale(appLocale),
+    ...(requireLogin ? { prompt: 'login' } : {}),
+  };
+}

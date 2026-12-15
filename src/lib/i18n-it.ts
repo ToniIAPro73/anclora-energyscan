@@ -184,6 +184,8 @@ export const dictionaryIT = {
   accountTitleSignUp: "Crea il tuo account",
   accountCopy: "Salva valutazioni, allegati e richieste di contatto nel tuo spazio privato.",
   forgotPassword: "Password dimenticata?",
+  authLocalPasswordRecovery: "Recupera la password EnergyScan",
+  authIdentityPasswordRecovery: "Recupera la password Anclora Identity",
   noAccountMsg: "Non hai un account?",
   loginGoogle: "Google",
   loginGithub: "GitHub",

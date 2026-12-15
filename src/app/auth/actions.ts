@@ -6,7 +6,7 @@ import { cookies, headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, hashToken } from '@/lib/password';
 import { auth, signIn, signOut as authSignOut } from '@/auth';
-import { IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID, toIdentityLocale } from '@/lib/identity';
+import { getIdentityAuthorizationParams, IDENTITY_LINK_COOKIE, IDENTITY_PROVIDER_ID } from '@/lib/identity';
 import { getIdentityLinkState, logIdentityLinkEvent } from '@/lib/identity-link';
 import { PREFERENCE_COOKIE_NAMES, toPdfLanguage } from '@/lib/preferences';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/lib/account-email';
@@ -135,8 +135,8 @@ export async function resetPassword(_: AuthActionState, formData: FormData): Pro
   redirect('/auth?reset=success');
 }
 
-function identityParams() {
-  return { ui_locales: toIdentityLocale(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value) };
+function identityParams(requireLogin = false) {
+  return getIdentityAuthorizationParams(cookies().get(PREFERENCE_COOKIE_NAMES.language)?.value, requireLogin);
 }
 
 export async function signInWithProvider(formData: FormData) {
@@ -161,7 +161,7 @@ export async function linkIdentity() {
     path: '/api/auth',
     maxAge: 300,
   });
-  await signIn(IDENTITY_PROVIDER_ID, { redirectTo: '/settings?identity=linked' }, identityParams());
+  await signIn(IDENTITY_PROVIDER_ID, { redirectTo: '/settings?identity=linked' }, identityParams(true));
 }
 
 export async function unlinkIdentity() {

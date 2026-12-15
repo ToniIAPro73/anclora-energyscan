@@ -485,6 +485,8 @@ export const dictionaryCA = {
   accountTitleSignUp: "Crea el teu compte",
   accountCopy: "Desa valoracions, adjunts i sol·licituds de contacte al teu espai privat.",
   forgotPassword: "Heu oblidat la contrasenya?",
+  authLocalPasswordRecovery: "Recupera la contrasenya d'EnergyScan",
+  authIdentityPasswordRecovery: "Recupera la contrasenya d'Anclora Identity",
   noAccountMsg: "No tens compte?",
   loginGoogle: "Google",
   loginGithub: "GitHub",

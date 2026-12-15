@@ -1,11 +1,13 @@
 import { authorizeIdentitySignIn } from '@/lib/identity-access';
+import { getIdentityLinkState } from '@/lib/identity-link';
 import { getIdentityEnv, getIdentityLogoutUrl, toIdentityLocale } from '@/lib/identity';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({ prisma: { account: { findUnique: jest.fn() }, user: { findFirst: jest.fn() } } }));
+jest.mock('@/lib/prisma', () => ({ prisma: { account: { findUnique: jest.fn() }, user: { findFirst: jest.fn(), findUnique: jest.fn() } } }));
 
 const findAccount = prisma.account.findUnique as jest.Mock;
 const findUser = prisma.user.findFirst as jest.Mock;
+const findLinkStateUser = prisma.user.findUnique as jest.Mock;
 const base = { subject: 'sub-1', email: 'person@example.com', emailVerified: true };
 
 beforeEach(() => {
@@ -38,6 +40,25 @@ describe('Anclora Identity sign-in policy', () => {
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a' })).resolves.toBe('/auth?error=IdentityLinkRequired');
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a', linkIntentUserId: 'b' })).resolves.toBe('/auth?error=IdentityLinkRequired');
     await expect(authorizeIdentitySignIn({ ...base, currentUserId: 'a', linkIntentUserId: 'a' })).resolves.toBe(true);
+  });
+});
+
+describe('Anclora Identity unlink safety', () => {
+  beforeEach(() => findLinkStateUser.mockReset());
+
+  it('allows unlinking only when a local password remains available', async () => {
+    findLinkStateUser.mockResolvedValue({ passwordHash: 'hash', accounts: [{ provider: 'anclora-identity' }] });
+    await expect(getIdentityLinkState('local-user')).resolves.toEqual({ linked: true, canUnlink: true });
+  });
+
+  it('keeps Identity linked as the only sign-in method', async () => {
+    findLinkStateUser.mockResolvedValue({ passwordHash: null, accounts: [{ provider: 'anclora-identity' }] });
+    await expect(getIdentityLinkState('local-user')).resolves.toEqual({ linked: true, canUnlink: false });
+  });
+
+  it('does not report an unlinked user as linked', async () => {
+    findLinkStateUser.mockResolvedValue({ passwordHash: 'hash', accounts: [] });
+    await expect(getIdentityLinkState('local-user')).resolves.toEqual({ linked: false, canUnlink: false });
   });
 });
 

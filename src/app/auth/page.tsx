@@ -40,7 +40,7 @@ export default function AuthPage({ searchParams }: AuthPageProps) {
             googleEnabled={oauth.google.enabled}
             githubEnabled={oauth.github.enabled}
             identityEnabled={getIdentityEnv().enabled}
-            initialMode={searchParams?.mode === 'signup' ? 'signup' : 'signin'}
+            initialMode={searchParams?.mode === 'signup' ? 'signup' : searchParams?.mode === 'forgot' ? 'forgot' : 'signin'}
             authErrorCode={authErrorCode}
           />
         </div>
