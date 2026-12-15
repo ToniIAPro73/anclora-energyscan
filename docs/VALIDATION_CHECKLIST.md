@@ -25,7 +25,10 @@
 | Build Next.js | PASS |
 | Calidad de copy en 7 idiomas | PASS — 0 términos prohibidos |
 | Matriz visual local (acceso, alta y recuperación local; 7 idiomas × 2 temas × escritorio/móvil) | PASS — 84 estados, campos vacíos, sin desbordamientos ni controles fuera de tarjeta |
-| QA Identity en producción (A/B, sesiones separadas, roles y logout RP) | PASS — 9 comprobaciones |
+| Producción desplegada | PASS — SHA `4dfc1fb2bf4af552ecc37322a3ce25f42494d502` activo en `development`, `staging`, `production` y `main`; Vercel `READY` |
+| Producción `/signup` | PASS — redirige con HTTP 307 al formulario local `/auth?mode=signup` |
+| No precarga en producción | PASS — acceso sin campos, alta con 4 campos vacíos, recuperación local con 1 campo vacío; sin texto de cuentas QA |
+| QA Identity en producción tras el despliegue (A/B, sesiones separadas, roles y logout RP) | PASS — 9 comprobaciones |
 | Cambio de identidad en el mismo navegador (A logout → B login → logout) | PASS — 4 comprobaciones |
 | Solicitud de recuperación al buzón QA | PASS — la app aceptó la solicitud; no se cambió la contraseña. El conector de Gmail no encontró el mensaje del alias QA, así que no se consumió el enlace. |
 
@@ -33,4 +36,4 @@
 
 - La alta con entrega y confirmación real del correo no se completó: no se pudo leer el buzón QA desde el conector disponible.
 - No se ejecutó el ciclo autenticado de vincular/desvincular sobre una cuenta QA ya vinculada; se preservó esa asociación. La protección de último método y los parámetros `prompt=login` tienen cobertura automatizada.
-- Tras desplegar, repetir la comprobación de no precarga en producción y validar personalmente alta, verificación, acceso local, enlace/desenlace y recuperación con una identidad QA con buzón. No usar la cuenta personal como cuenta de prueba.
+- Validar personalmente alta, verificación por correo, acceso local y el ciclo de vincular/desvincular con una identidad QA cuyo buzón se pueda abrir. La página ya está disponible en `https://energyscan.anclora.com/auth`; no usar la cuenta personal como identidad de prueba.
