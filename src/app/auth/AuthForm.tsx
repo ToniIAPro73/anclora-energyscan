@@ -43,7 +43,9 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
             <input type="hidden" name="provider" value="anclora-identity" />
             <IdentityButton />
           </form>
-          <p className="text-center text-xs text-muted">Anclora Identity</p>
+          <p className="text-center text-xs text-muted">
+            <a className="auth-link font-semibold underline underline-offset-2" href="https://anclora-identity.anclora.com/password/recover?client_id=anclora-energyscan">{t.forgotPassword}</a>
+          </p>
         </div>
       ) : (
         <>
