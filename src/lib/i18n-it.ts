@@ -186,6 +186,8 @@ export const dictionaryIT = {
   forgotPassword: "Password dimenticata?",
   authLocalPasswordRecovery: "Recupera la password EnergyScan",
   authIdentityPasswordRecovery: "Recupera la password Anclora Identity",
+  authLocalPasswordSignIn: "Accedi con la password EnergyScan",
+  authPasswordResetSuccess: "Password aggiornata. Ora puoi accedere a EnergyScan.",
   noAccountMsg: "Non hai un account?",
   loginGoogle: "Google",
   loginGithub: "GitHub",

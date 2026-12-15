@@ -487,6 +487,8 @@ export const dictionaryCA = {
   forgotPassword: "Heu oblidat la contrasenya?",
   authLocalPasswordRecovery: "Recupera la contrasenya d'EnergyScan",
   authIdentityPasswordRecovery: "Recupera la contrasenya d'Anclora Identity",
+  authLocalPasswordSignIn: "Inicia sessió amb la contrasenya d'EnergyScan",
+  authPasswordResetSuccess: "Contrasenya actualitzada. Ja pots iniciar sessió a EnergyScan.",
   noAccountMsg: "No tens compte?",
   loginGoogle: "Google",
   loginGithub: "GitHub",

@@ -6,16 +6,19 @@ import { AuthForm } from './AuthForm';
 import { PreferenceToggles } from '@/components/PreferenceToggles';
 import { getOAuthEnv } from '@/lib/auth-env';
 import { getIdentityEnv } from '@/lib/identity';
+import { resolveInitialAuthMode } from '@/lib/auth-mode';
 
 export const dynamic = 'force-dynamic';
 
 type AuthPageProps = {
-  searchParams?: { error?: string | string[]; mode?: string | string[]; verified?: string | string[] };
+  searchParams?: { error?: string | string[]; mode?: string | string[]; reset?: string | string[]; verified?: string | string[] };
 };
 
 export default function AuthPage({ searchParams }: AuthPageProps) {
   const oauth = getOAuthEnv();
   const authErrorCode = Array.isArray(searchParams?.error) ? searchParams.error[0] : searchParams?.error;
+  const mode = Array.isArray(searchParams?.mode) ? searchParams.mode[0] : searchParams?.mode;
+  const reset = Array.isArray(searchParams?.reset) ? searchParams.reset[0] : searchParams?.reset;
 
   return (
     <main className="auth-screen relative flex min-h-[100dvh] flex-col items-center justify-center gap-3 overflow-x-hidden p-4">
@@ -40,8 +43,9 @@ export default function AuthPage({ searchParams }: AuthPageProps) {
             googleEnabled={oauth.google.enabled}
             githubEnabled={oauth.github.enabled}
             identityEnabled={getIdentityEnv().enabled}
-            initialMode={searchParams?.mode === 'signup' ? 'signup' : searchParams?.mode === 'forgot' ? 'forgot' : 'signin'}
+            initialMode={resolveInitialAuthMode(mode, reset)}
             authErrorCode={authErrorCode}
+            resetSucceeded={reset === 'success'}
           />
         </div>
       </div>

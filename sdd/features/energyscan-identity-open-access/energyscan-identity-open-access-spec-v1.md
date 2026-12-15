@@ -8,12 +8,15 @@ EnergyScan uses open registration. Anyone may create an EnergyScan account direc
 
 1. The Identity sign-in journey's `/signup` callback must reach EnergyScan's local registration form, which requires email verification.
 2. The normal Identity-enabled sign-in screen must expose direct account creation and clearly distinguish EnergyScan password recovery from Anclora Identity password recovery.
-3. Identity linking from Settings must request fresh Identity authentication (`prompt=login`) so an existing Identity session cannot silently select a different subject.
-4. Existing user records, Identity links, owned data, roles, permissions, and application behavior remain intact. No database changes or account cleanup.
+3. The normal Identity-enabled sign-in screen must expose the local EnergyScan password sign-in route.
+4. Successful local password recovery must confirm the change and return to the local sign-in form.
+5. Identity linking from Settings must request fresh Identity authentication (`prompt=login`) so an existing Identity session cannot silently select a different subject.
+6. Existing user records, Identity links, owned data, roles, permissions, and application behavior remain intact. No database changes or account cleanup.
 
 ## Acceptance
 
 - `/signup` redirects to `/auth?mode=signup` and the page returns the existing local registration form.
-- Identity-enabled sign-in shows working open-registration and both password-recovery choices in all seven supported locales.
+- Identity-enabled sign-in shows open-registration, local password sign-in, and both password-recovery choices in all seven supported locales.
+- A successful local reset displays localized confirmation and opens the local password sign-in form.
 - Only the explicit linking authorization request includes `prompt=login`.
 - Identity login, logout, session isolation, and the existing local registration, verification, and recovery implementations remain unchanged.

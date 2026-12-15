@@ -10,8 +10,7 @@ import { usePreferences } from '@/components/AppPreferencesProvider';
 import { AuthErrorAlert } from './AuthErrorAlert';
 import { getAuthErrorMessageKey, IDENTITY_NOTICE_ERRORS, LINK_FROM_SETTINGS_ERRORS } from '@/lib/auth-errors';
 import { StatusFlag } from '@/components/StatusFlag';
-
-type AuthMode = 'signin' | 'signup' | 'forgot';
+import type { AuthMode } from '@/lib/auth-mode';
 
 type AuthFormProps = {
   googleEnabled: boolean;
@@ -19,16 +18,18 @@ type AuthFormProps = {
   identityEnabled: boolean;
   initialMode?: AuthMode;
   authErrorCode?: string;
+  resetSucceeded?: boolean;
 };
 
-export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initialMode = 'signin', authErrorCode }: AuthFormProps) {
+export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initialMode = 'signin', authErrorCode, resetSucceeded = false }: AuthFormProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const { dictionary: t } = usePreferences();
   const [signInState, signInAction] = useFormState(signInWithEmail, {});
   const [signUpState, signUpAction] = useFormState(signUpWithEmail, {});
   const [resetState, resetAction] = useFormState(requestPasswordReset, {});
-  const state = mode === 'signin' ? signInState : mode === 'signup' ? signUpState : resetState;
+  const isPasswordSignIn = mode === 'signin' || mode === 'local-signin';
+  const state = isPasswordSignIn ? signInState : mode === 'signup' ? signUpState : resetState;
   const passwordType = showPassword ? 'text' : 'password';
   const linkFromSettings = authErrorCode !== undefined && LINK_FROM_SETTINGS_ERRORS.has(authErrorCode);
   // Incidents of the Identity path are a contextual flag next to its button; the rest keep the alert of the form.
@@ -51,16 +52,20 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
             <a className="auth-link font-semibold underline underline-offset-2" href="https://anclora-identity.anclora.com/password/recover?client_id=anclora-energyscan">{t.authIdentityPasswordRecovery}</a>
             <Link className="auth-link font-semibold underline underline-offset-2" href="/auth?mode=forgot">{t.authLocalPasswordRecovery}</Link>
           </p>
+          <p className="text-center text-xs text-muted">
+            <Link className="auth-link font-semibold underline underline-offset-2" href="/auth?mode=local-signin">{t.authLocalPasswordSignIn}</Link>
+          </p>
         </div>
       ) : (
         <>
       {authErrorCode !== undefined && !identityIncident && <AuthErrorAlert message={t[getAuthErrorMessageKey(authErrorCode)]} action={linkFromSettings ? { href: '/settings', label: t.authErrorGoToSettings } : undefined} />}
-      <form key={mode} action={mode === 'forgot' ? resetAction : mode === 'signin' ? signInAction : signUpAction} className="space-y-2.5">
+      {resetSucceeded && mode === 'local-signin' && <p role="status" className="mx-0 mb-3 rounded-2xl border border-[#00DC82]/35 bg-[#00DC82]/10 px-4 py-3 text-center text-xs font-bold text-premium">{t.authPasswordResetSuccess}</p>}
+      <form key={mode} action={mode === 'forgot' ? resetAction : isPasswordSignIn ? signInAction : signUpAction} className="space-y-2.5">
         {mode === 'forgot' && <p className="mb-3 text-center text-xs text-muted">{t.recoverCopy}</p>}
 
         {mode === 'signup' && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />}
 
-        {mode === 'signin' && linkFromSettings && <input type="hidden" name="next" value="/settings" />}
+        {isPasswordSignIn && linkFromSettings && <input type="hidden" name="next" value="/settings" />}
         <div className={mode === 'signup' ? 'grid gap-2.5 sm:grid-cols-2' : undefined}>
           {mode === 'signup' && (
             <Field id="name" label={t.authFieldName}>
@@ -111,10 +116,10 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
           <p role="status" className="auth-box rounded-2xl border p-3 text-xs text-premium">{t.authResetOk}</p>
         )}
 
-        <SubmitButton label={mode === 'forgot' ? t.sendLink : mode === 'signin' ? t.signIn : t.signUp} pendingLabel={mode === 'forgot' ? t.sending : t.processing} />
+        <SubmitButton label={mode === 'forgot' ? t.sendLink : isPasswordSignIn ? t.signIn : t.signUp} pendingLabel={mode === 'forgot' ? t.sending : t.processing} />
       </form>
 
-      {mode === 'signin' && (
+      {isPasswordSignIn && (
         <div className="mt-1.5 text-center">
           <button type="button" onClick={() => setMode('forgot')} className="auth-link text-xs">
             {t.forgotPassword}
@@ -127,6 +132,14 @@ export function AuthForm({ googleEnabled, githubEnabled, identityEnabled, initia
           <button type="button" onClick={() => setMode('signin')} className="auth-link text-xs">
             {t.backToAccess}
           </button>
+        </div>
+      ) : mode === 'local-signin' ? (
+        <div className="auth-box mt-1.5 rounded-2xl border px-4 py-2 text-center">
+          <p className="text-xs text-muted">
+            <Link href="/auth" className="auth-link font-semibold">{t.identityContinue}</Link>
+            {' · '}
+            <Link href="/signup" className="auth-link font-semibold">{t.signUp}</Link>
+          </p>
         </div>
       ) : (
         <div className="auth-box mt-1.5 rounded-2xl border px-4 py-2 text-center">

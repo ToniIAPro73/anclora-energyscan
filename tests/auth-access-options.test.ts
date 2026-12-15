@@ -8,6 +8,11 @@ describe('EnergyScan open access options', () => {
     expect(dictionary.authLocalPasswordRecovery).not.toBe(dictionary.authIdentityPasswordRecovery);
   });
 
+  it.each(Object.entries(extendedDictionaries))('labels local password sign-in and reset confirmation in %s', (_locale, dictionary) => {
+    expect(dictionary.authLocalPasswordSignIn).toBeTruthy();
+    expect(dictionary.authPasswordResetSuccess).toBeTruthy();
+  });
+
   it('requests fresh Identity authentication only when linking an account', () => {
     expect(getIdentityAuthorizationParams('es')).toEqual({ ui_locales: 'es' });
     expect(getIdentityAuthorizationParams('de', true)).toEqual({ ui_locales: 'en', prompt: 'login' });
